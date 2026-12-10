@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SILANDE · Карта бота по факту кода</title>
+<style>
+:root{--bg:#0b1220;--card:#152238;--line:#24354f;--txt:#e8eef8;--dim:#93a4be;--acc:#4da3ff;--red:#ff6b6b;--amber:#ffb020;--green:#3ddc97}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{padding:26px 30px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e1830,#0b1220)}
+.brand{font-size:11px;letter-spacing:.22em;color:var(--acc);font-weight:700}h1{margin:8px 0 4px;font-size:24px}
+.sub{margin:0;color:var(--dim);font-size:13px}main{padding:24px 30px 70px;max-width:1400px}
+h2{font-size:18px;margin:26px 0 10px}h2:first-child{margin-top:0}
+.g{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:13.5px}.card ul{margin:4px 0 0;padding-left:16px;color:var(--dim);font-size:12.5px}.card li{margin:2px 0}
+code{background:#0b1220;border:1px solid var(--line);padding:0 4px;border-radius:4px;font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
+.ok{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.b{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:5px}
+.b-ok{background:#3ddc9722;color:var(--green);border:1px solid #3ddc9755}
+.b-w{background:#ffb02022;color:var(--amber);border:1px solid #ffb02055}
+.b-b{background:#ff6b6b22;color:#ff9b9b;border:1px solid #ff6b6b55}
+footer{border-top:1px solid var(--line);padding:14px 30px;color:var(--dim);font-size:12px}
+@media(max-width:1000px){.g2,.g3,.g4{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="brand">SILANDE · КАРТА БОТА</div><h1>По факту кода, не по документам</h1>
+<p class="sub">app.js 35 184 симв · server.js · 43 SKU · 6 правок применено · сверено с BACKLOG и TECHNICAL</p></header>
+<main>
+
+<h2>Что реально собрано</h2>
+<div class="g g4">
+<div class="card"><h3>WebApp · готов</h3><ul><li><code>public/app.js</code> — вся логика каталога</li><li>Работает по http, 43 SKU</li><li>Десктоп: две колонки, панель справа</li></ul></div>
+<div class="card"><h3>Сервер · готов</h3><ul><li><code>server.js</code>: статика + <code>/api/lead</code> + <code>/api/health</code></li><li>Лог <code>data/leads.jsonl</code></li><li>Битрикс24 подключается вебхуком</li></ul></div>
+<div class="card"><h3>Telegram-бот · нет</h3><ul><li>Папки <code>src/</code> и aiogram нет</li><li>В бэклоге числится как «высокий приоритет»</li><li>Фактически продукт = WebApp</li></ul></div>
+<div class="card"><h3>Документы · нет</h3><ul><li><code>docs/</code> отсутствует</li><li>TDS живой только в <code>variants[].file</code></li><li>MSDS и сертификаты — <code>alert</code></li></ul></div>
+</div>
+
+<h2>6 правок, применённых патчем</h2>
+<table><thead><tr><th style="width:6%">№</th><th style="width:30%">Что было</th><th>Что стало</th></tr></thead><tbody>
+<tr><td>1</td><td><code>calcScreen(sku.sku)</code> в меню — <code>ReferenceError</code>, калькулятор из меню не открывался</td><td><code>calcScreen(null)</code>, экран открывается</td></tr>
+<tr><td>2</td><td>Плотность: <code>replace(/[^0-9.,]/g,'')</code> склеивал «1300 кг/м³ (20 °C)» в 130020</td><td>Берётся первое число, при отсутствии — 1.3 с пометкой в результате</td></tr>
+<tr><td>3</td><td>Фасовка: первое число из массива, «600 мл» считалось как 600 кг</td><td>Приоритет «кг», «мл» и «л» переводятся в кг</td></tr>
+<tr><td>4</td><td><code>leadForm</code> только показывал текст «Заявка принята»</td><td><code>fetch('/api/lead')</code> плюс <code>Telegram.WebApp.sendData</code></td></tr>
+<tr><td>5</td><td>Тип заявки «Технолог» падал в поле вопроса</td><td><code>client_type: 'tech'</code></td></tr>
+<tr><td>6</td><td>Тип заявки «Снабженец» терялся</td><td><code>client_type: 'price'</code></td></tr>
+</tbody></table>
+
+<h2>Функции, которые в документах записаны как «нет», а в коде есть</h2>
+<div class="g g3">
+<div class="card"><h3 class="ok">Согласие 152-ФЗ</h3><ul><li>Чекбокс <code>lead_consent</code>, без него отправка блокируется</li><li>Ссылка «политика» ведёт на <code>href="#"</code> — мертва</li></ul></div>
+<div class="card"><h3 class="ok">Валидация контакта</h3><ul><li>Телефон <code>^\+?[\d\s\-()]{7,20}$</code></li><li>Username <code>^@[a-zA-Z0-9_]{4,32}$</code></li></ul></div>
+<div class="card"><h3 class="ok">Anti-spam</h3><ul><li>5 минут между заявками</li><li>Через <code>localStorage</code>, обходится очисткой</li></ul></div>
+<div class="card"><h3 class="ok">Deep link</h3><ul><li><code>?start=MF2158</code> открывает карточку</li><li>Обработчик <code>handleDeepLink</code></li></ul></div>
+<div class="card"><h3 class="ok">Поделиться</h3><ul><li><code>navigator.share</code> с готовой ссылкой <code>?start=</code></li><li>Fallback: копирование в буфер</li></ul></div>
+<div class="card"><h3 class="warn">Избранное и сравнение</h3><ul><li><code>FAV</code> и <code>COMPARE</code> работают</li><li>Вход в избранное из меню отсутствует</li><li>Экрана сравнения нет — только список в сообщении</li></ul></div>
+</div>
+
+<h2>Что осталось сломанным и недоделанным</h2>
+<table><thead><tr><th style="width:30%">Проблема</th><th style="width:10%">Тип</th><th>Детали</th></tr></thead><tbody>
+<tr><td>10 кнопок в карточке SKU</td><td><span class="b b-w">UX</span></td><td>Заявка, избранное, копировать, поделиться, сравнение, подбор, калькулятор, технолог, образец, к списку — перегруз</td></tr>
+<tr><td>Breadcrumbs не работают</td><td><span class="b b-w">код</span></td><td><code>showBreadcrumbs</code>, <code>pushNav</code>, <code>backNav</code>, <code>NAV</code> объявлены и не вызываются нигде</td></tr>
+<tr><td><code>/fav</code> и <code>/help</code> недоступны</td><td><span class="b b-w">код</span></td><td><code>showFav</code>, <code>showHelp</code> есть, но кнопок входа нет</td></tr>
+<tr><td>TDS по кнопке «Скачать TDS» — <code>alert</code></td><td><span class="b b-b">данные</span></td><td>В панели карточки три кнопки — заглушки на <code>alert</code></td></tr>
+<tr><td>Папка docs отсутствует</td><td><span class="b b-b">данные</span></td><td><code>window.open('docs/'+file)</code> ведёт в 404</td></tr>
+<tr><td>XSS через <code>innerHTML</code></td><td><span class="b b-w">риск</span></td><td>В разметку попадают <code>sku.name</code>, <code>q.a</code>, значения specs без экранирования</td></tr>
+<tr><td>Перерисовка карточки на resize</td><td><span class="b b-w">код</span></td><td>Ищет SKU по тексту в чате — сломается при любой смене вёрстки</td></tr>
+<tr><td>Telegram-бот отсутствует</td><td><span class="b b-b">продукт</span></td><td>Нет <code>/start</code>, нет FSM, нет <code>sendDocument</code> — всего, что описано в TELEGRAM-UX</td></tr>
+</tbody></table>
+
+<h2>Связки · фактический статус</h2>
+<table><thead><tr><th style="width:36%">Связка</th><th style="width:14%">Статус</th><th>Комментарий</th></tr></thead><tbody>
+<tr><td>Поиск → Подсказки → Карточка</td><td><span class="b b-ok">работает</span></td><td><code>smartSearch</code> + выпадающий список из SKU, specs и Q&amp;A</td></tr>
+<tr><td>Каталог по химии → Список → Карточка</td><td><span class="b b-ok">работает</span></td><td><code>categoryScreen</code> → <code>skuList</code> → <code>showCard</code></td></tr>
+<tr><td>Подбор: химия → компонент → условия → результат</td><td><span class="b b-ok">работает</span></td><td>Четыре шага, фильтры по температуре, огнестойкости, металлу</td></tr>
+<tr><td>Карточка → Калькулятор → Заявка</td><td><span class="b b-ok">работает</span></td><td>Расчёт подставляется в заявку текстом</td></tr>
+<tr><td>Карточка → Заявка с артикулом</td><td><span class="b b-ok">работает</span></td><td>Предзаполнение <code>sku</code> и <code>question</code></td></tr>
+<tr><td>Заявка → сервер → Битрикс24</td><td><span class="b b-w">готово, нужен вебхук</span></td><td>Код есть, <code>BITRIX24_WEBHOOK</code> пустой — пока только <code>leads.jsonl</code></td></tr>
+<tr><td>Заявка → уведомление админу</td><td><span class="b b-w">готово, нужен токен</span></td><td><code>BOT_TOKEN</code> + <code>ADMIN_CHAT_ID</code></td></tr>
+<tr><td>Документация → TDS</td><td><span class="b b-b">битая</span></td><td>Файлов нет физически</td></tr>
+<tr><td>Q&amp;A → Карточка SKU</td><td><span class="b b-b">тупик</span></td><td>Из ответа только «К вопросам», обратного пути в SKU нет</td></tr>
+<tr><td>Промах поиска → Заявка</td><td><span class="b b-w">частично</span></td><td><code>notFound(q)</code> передаёт запрос в <code>question</code>, но запрос не логируется</td></tr>
+<tr><td>О компании → Отрасли → Каталог</td><td><span class="b b-ok">работает</span></td><td>Референсы — «в разработке»</td></tr>
+<tr><td>Запросы → аналитика</td><td><span class="b b-b">нет</span></td><td>Ни счётчика запросов, ни топа «не найдено»</td></tr>
+</tbody></table>
+
+<h2>Данные · 43 SKU</h2>
+<div class="g g4">
+<div class="card"><h3>Схема</h3><ul><li>sku, name, chemistry</li><li>product_type, component, purpose</li><li>packaging[], specs{}, variants[], qa[]</li></ul></div>
+<div class="card"><h3>Q&amp;A</h3><ul><li>11 вопросов на SKU</li><li>Плюс сквозной поиск по вопросам</li></ul></div>
+<div class="card"><h3>Дырки</h3><ul><li>8 SKU с 1–3 specs</li><li>MF899-25, MF910S, MF910SG не распарсились</li></ul></div>
+<div class="card"><h3>Классификация</h3><ul><li>Праймер числится химией</li><li>«Прочее» в группах specs</li></ul></div>
+</div>
+
+<h2>План · обновлён по факту</h2>
+<table><thead><tr><th style="width:12%">Спринт</th><th style="width:12%">Срок</th><th>Содержание</th></tr></thead><tbody>
+<tr><td>0 · Закрыто</td><td>сделано</td><td>Сервер, <code>/api/lead</code>, 6 багов калькулятора и заявки, env вместо кода</td></tr>
+<tr><td>1 · Деньги</td><td>2 дня</td><td>Вписать <code>BOT_TOKEN</code>, <code>ADMIN_CHAT_ID</code>, <code>BITRIX24_WEBHOOK</code> · проверить лид в CRM · PDF в <code>docs/</code></td></tr>
+<tr><td>2 · Чистота</td><td>3 дня</td><td>Сократить карточку до 6 кнопок · включить breadcrumbs · вход в избранное · экран сравнения · экранирование в <code>innerHTML</code></td></tr>
+<tr><td>3 · Полнота</td><td>1 неделя</td><td>Ссылки Q&amp;A → SKU · логирование запросов и топа промахов · specs до 43 · праймер из химии</td></tr>
+<tr><td>4 · Telegram</td><td>1–2 недели</td><td>Отдельный бот на aiogram 3: <code>/start</code>, FSM, <code>sendDocument</code>, deep links, BotFather — либо решение не делать его вовсе</td></tr>
+</tbody></table>
+</main>
+<footer>SILANDE · карта бота · сверено с app.js (35 184 символа), server.js, BACKLOG.md, TECHNICAL.md</footer>
+</body></html>

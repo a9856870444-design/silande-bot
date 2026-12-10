@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SILANDE · Путь клиента по факту кода</title>
+<style>
+:root{--bg:#0b1220;--card:#152238;--line:#24354f;--txt:#e8eef8;--dim:#93a4be;--acc:#4da3ff;--red:#ff6b6b;--amber:#ffb020;--green:#3ddc97}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{padding:26px 30px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e1830,#0b1220)}
+.brand{font-size:11px;letter-spacing:.22em;color:var(--acc);font-weight:700}h1{margin:8px 0 4px;font-size:24px}
+.sub{margin:0;color:var(--dim);font-size:13px}main{padding:24px 30px 70px;max-width:1400px}
+h2{font-size:18px;margin:26px 0 10px}h2:first-child{margin-top:0}
+.g{display:grid;gap:12px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:13.5px}.card ul{margin:4px 0 0;padding-left:16px;color:var(--dim);font-size:12.5px}
+code{background:#0b1220;border:1px solid var(--line);padding:0 4px;border-radius:4px;font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.step{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;color:var(--dim)}
+.step b{color:var(--txt);display:block;font-size:12px}
+.branch{border-left:3px solid var(--acc);margin-bottom:12px}
+.brk{background:#ff6b6b14;border:1px solid #ff6b6b44;border-radius:8px;padding:6px 9px;font-size:12px;color:#ffb3b3;margin-top:8px}
+.ok{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.tl{font-size:13px;color:var(--dim)}.tl b{color:var(--acc)}
+footer{border-top:1px solid var(--line);padding:14px 30px;color:var(--dim);font-size:12px}
+@media(max-width:1000px){.g3,.g4{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="brand">SILANDE · ПУТЬ КЛИЕНТА</div><h1>Все ветки по факту кода</h1>
+<p class="sub">9 веток · 14 функций-экранов · 4 роли · обрывы отмечены по коду</p></header>
+<main>
+
+<h2>Сценарий монтажника · 20 секунд</h2>
+<div class="card"><div class="tl">
+<b>0</b> — QR или ссылка с <code>?start=MF2158</code> → <b>2</b> — <code>handleDeepLink</code> открывает карточку →
+<b>6</b> — specs сгруппированы по 6 разделам → <b>10</b> — «Калькулятор расхода», шов 20×10 мм, 120 пог. м →
+<b>15</b> — объём в см³, масса, запас 10 процентов, число упаковок по кг → <b>18</b> — «Оставить заявку», расчёт уже в поле →
+<b>20</b> — «Заявка принята», ушло в <code>/api/lead</code>.
+</div><div class="brk">Осталось: вторая упаковка в списке может оказаться в мл — выбор фасовки клиенту не отдан</div></div>
+
+<h2>Ветка A · Поиск и подсказки</h2>
+<div class="card branch"><div class="steps">
+<div class="step"><b>1. Ввод</b><code>mainMenu</code>: поле артикула или вопроса</div>
+<div class="step"><b>2. Подсказки</b>до 8: SKU, названия specs, вопросы Q&amp;A</div>
+<div class="step"><b>3. Enter</b><code>smartSearch</code>: точный артикул, затем вхождение, затем specs, затем Q&amp;A</div>
+<div class="step"><b>4. Карточка</b><code>showCard</code></div>
+<div class="step"><b>5. Промах</b><code>notFound</code>: запрос уходит в поле вопроса</div>
+</div><div class="brk">Обрыв: нет «возможно, вы имели в виду», нет истории запросов, промах не логируется</div></div>
+
+<h2>Ветка B · Каталог по химии</h2>
+<div class="card branch"><div class="steps">
+<div class="step"><b>1. Группы меню</b>4 свёрнутых блока <code>details</code></div>
+<div class="step"><b>2. Химии</b><code>categoryScreen</code> собирает из базы</div>
+<div class="step"><b>3. Список</b><code>skuList</code> с количеством</div>
+<div class="step"><b>4. Карточка</b><code>showCard</code></div>
+</div><div class="brk">Обрыв: праймер стоит в химии, хотя это тип продукта</div></div>
+
+<h2>Ветка C · Подбор по параметрам</h2>
+<div class="card branch"><div class="steps">
+<div class="step"><b>1. Химия</b>с количеством SKU на кнопке</div>
+<div class="step"><b>2. Компонентность</b>1К / 2К / любая</div>
+<div class="step"><b>3. Условия</b>температура выше 200 °C, огнестойкость V0, адгезия к металлу</div>
+<div class="step"><b>4. Результат</b><code>paramResult</code>: список с назначением</div>
+</div><div class="brk">Обрыв: кнопки условий строятся по regex из specs — на 8 SKU с пустыми specs фильтр не сработает</div></div>
+
+<h2>Ветка D · Калькулятор расхода</h2>
+<div class="card branch"><div class="steps">
+<div class="step"><b>1. Тип шва</b>прямоуг / треуг / круг / плоский</div>
+<div class="step"><b>2. Размеры</b>мм и пог. м, валидация на положительные</div>
+<div class="step"><b>3. Продукт</b>предвыбран из карточки или из списка 43</div>
+<div class="step"><b>4. Результат</b>объём см³ и л, плотность г/см³, масса, запас 10 процентов, упаковок</div>
+<div class="step"><b>5. Заявка</b>расчёт текстом в поле</div>
+</div><div class="brk">Исправлено: плотность и фасовка. Осталось: не выбирается фасовка из <code>packaging[]</code>, нет усадки пены, A:B только показывается</div></div>
+
+<h2>Ветка E · Q&amp;A</h2>
+<div class="card branch"><div class="steps">
+<div class="step"><b>1. Список</b><code>qaScreen</code>: 43 SKU</div>
+<div class="step"><b>2. Вопросы</b><code>skuQA</code>: 11 штук</div>
+<div class="step"><b>3. Ответ</b><code>showQA</code></div>
+</div><div class="brk">Обрыв: из ответа только «К вопросам» — в карточку SKU вернуться нельзя</div></div>
+
+<h2>Ветка F · Документация</h2>
+<div class="card branch"><div class="steps">
+<div class="step"><b>1. SKU</b><code>docsScreen</code></div>
+<div class="step"><b>2. TDS</b><code>window.open('docs/'+file)</code></div>
+<div class="step"><b>3. MSDS</b><code>alert</code> «по запросу»</div>
+<div class="step"><b>4. Сертификаты</b><code>alert</code> «по запросу»</div>
+</div><div class="brk">Обрыв: папки docs нет — TDS даёт 404; в панели карточки те же три действия висят на alert</div></div>
+
+<h2>Ветка G · О компании</h2>
+<div class="card branch"><div class="steps">
+<div class="step"><b>1. О компании</b><code>aboutScreen</code>: 1983 год, 40 лет, 100+ стандартов</div>
+<div class="step"><b>2. Отрасли</b><code>aboutIndustries</code>: пять направлений</div>
+<div class="step"><b>3. Деталь</b><code>aboutIndustryDetail</code>: перечень подотраслей</div>
+<div class="step"><b>4. В каталог</b><code>categoryScreen</code></div>
+</div><div class="brk">Обрыв: подотрасли не связаны с конкретными SKU — «Структурное остекление» не ведёт на MF881; референсы «в разработке»</div></div>
+
+<h2>Ветка H · Заявка</h2>
+<div class="card branch"><div class="steps">
+<div class="step"><b>1. Форма</b><code>leadForm</code>: имя, контакт, артикул, вопрос, расчёт</div>
+<div class="step"><b>2. Проверки</b>контакт, чекбокс 152-ФЗ, 5 минут между заявками</div>
+<div class="step"><b>3. Отправка</b><code>fetch('/api/lead')</code> + <code>sendData</code></div>
+<div class="step"><b>4. Ответ</b>«Заявка принята» со всеми полями</div>
+</div><div class="brk">Осталось: нет номера заявки в ответе, нет статуса обработки, ссылка на политику ведёт на <code>#</code></div></div>
+
+<h2>Ветка I · Служебные входы</h2>
+<div class="card branch"><div class="steps">
+<div class="step"><b>Избранное</b><code>showFav</code> готов, входа нет</div>
+<div class="step"><b>Помощь</b><code>showHelp</code> готов, входа нет</div>
+<div class="step"><b>Сравнение</b><code>toggleCompare</code> до 3 SKU, экрана нет</div>
+<div class="step"><b>Копировать</b>артикул в буфер работает</div>
+</div><div class="brk">Обрыв: три готовые функции недостижимы из интерфейса</div></div>
+
+<h2>Четыре роли · фактический маршрут</h2>
+<table><thead><tr><th style="width:15%">Роль</th><th style="width:22%">Задача</th><th style="width:28%">Ветка</th><th>Что мешает сегодня</th></tr></thead><tbody>
+<tr><td>Монтажник</td><td>Какой артикул и сколько брать</td><td>A → D → H</td><td>Калькулятор считает, но фасовку не выбрать</td></tr>
+<tr><td>Снабженец</td><td>Цена, наличие, документы</td><td>A или B → H</td><td>Цены и наличия в боте нет вообще</td></tr>
+<tr><td>Проектировщик</td><td>Допуски в проект</td><td>C → F → H</td><td>TDS даёт 404, MSDS только через технолога</td></tr>
+<tr><td>Дилер</td><td>Ответ клиенту за 20 секунд</td><td>A → карточка</td><td>Поделиться есть, сравнение не доведено</td></tr>
+</tbody></table>
+</main>
+<footer>SILANDE · путь клиента · по коду app.js и server.js, сверено с TELEGRAM-UX.md</footer>
+</body></html>
