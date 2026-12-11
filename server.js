@@ -174,7 +174,24 @@ http.createServer(async (req, res) => {
     if (ext !== '.pdf') return json(403, { ok: false, error: 'only pdf' });
     if (name.indexOf('..') >= 0) return json(403, { ok: false, error: 'forbidden' });
     if (f.indexOf(path.join(ROOT, 'docs')) !== 0) return json(403, { ok: false, error: 'forbidden' });
-    if (fs.existsSync(f) === false) return json(404, { ok: false, error: 'file not found' });
+    if (fs.existsSync(f) === false) {
+      const mapFile = path.join(ROOT, 'data', 'docs_map.csv');
+      if (fs.existsSync(mapFile)) {
+        const rows = fs.readFileSync(mapFile, 'utf8').split('\n');
+        for (const row of rows) {
+          const parts = row.split(';');
+          if (parts.length >= 3 && parts[1].trim() === name) {
+            const alt = path.join(ROOT, 'docs', path.basename(parts[2].trim()));
+            if (fs.existsSync(alt)) {
+              res.writeHead(200, { 'content-type': 'application/pdf', 'cache-control': 'public, max-age=3600' });
+              res.end(fs.readFileSync(alt));
+              return;
+            }
+          }
+        }
+      }
+      return json(404, { ok: false, error: 'file not found' });
+    }
     res.writeHead(200, { 'content-type': 'application/pdf', 'cache-control': 'public, max-age=3600' });
     res.end(fs.readFileSync(f));
     return;

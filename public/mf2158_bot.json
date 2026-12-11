@@ -502,7 +502,7 @@
           ]
         },
         {
-          "file": "MF280-2.pdf",
+          "file": "MF280.pdf",
           "variant": "стандарт",
           "description": "ОКАЗАНИЕ ПЕРВОЙ ПОМОЩИ",
           "specs": [
@@ -3117,12 +3117,6 @@
       "name": "MF910SG-TDS",
       "category": "Герметики",
       "variants": [
-        {
-          "file": "MF910SG.pdf",
-          "variant": "TDS",
-          "description": "",
-          "specs": []
-        },
         {
           "file": "MF910SG-2.pdf",
           "variant": "стандарт",
