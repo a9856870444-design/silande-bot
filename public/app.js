@@ -247,7 +247,8 @@ function showCard(sku) {
     { text: 'Оставить заявку', action: function () { LEAD_TYPE = 'webapp'; leadForm({ sku: sku.sku, question: sku.name || '' }); }, cls: 'cta' },
     { text: 'Калькулятор расхода', action: function () { calcScreen(sku.sku); } },
     { text: 'Поделиться', action: function () {
-        const url = window.location.origin + window.location.pathname + '?start=' + sku.sku;
+        const base = (window.__cfg && window.__cfg.publicUrl) ? window.__cfg.publicUrl.replace(/\/+$/, '') + '/' : window.location.origin + window.location.pathname;
+        const url = base + '?start=' + sku.sku;
         if (navigator.share) navigator.share({ title: sku.sku, url: url });
         else { navigator.clipboard.writeText(url); addMsg('Ссылка скопирована: ' + esc(url)); }
       } },
@@ -357,56 +358,7 @@ function parsePack(sku) {
   return 15;
 }
 
-function calcScreen(preSku) {
-  start('Калькулятор', ['Меню', 'Калькулятор']);
-  window.__calcSku = preSku || null;
-  addMsg(crumbs() + '<span class="label">Калькулятор / Шаг 1</span>Тип шва:' + (preSku ? '<br>Артикул: <b>' + esc(preSku) + '</b>' : ''));
-  addKB([
-    { text: 'Прямоугольный', action: function () { calcInput('rect'); } },
-    { text: 'Треугольный', action: function () { calcInput('tri'); } },
-    { text: 'Круглый', action: function () { calcInput('circle'); } },
-    { text: 'Плоский', action: function () { calcInput('flat'); } },
-    { text: 'В меню', action: mainMenu, cls: 'back' }
-  ], true);
-}
 
-function calcInput(type) {
-  start('Калькулятор', ['Меню', 'Калькулятор']);
-  addMsg(crumbs() + '<span class="label">Калькулятор / Шаг 2</span>Введите размеры:');
-  const wrap = document.createElement('div');
-  wrap.style.display = 'flex';
-  wrap.style.flexDirection = 'column';
-  wrap.style.gap = '8px';
-  const fields = [];
-  const labels = {
-    rect: [['w', 'Ширина (мм)', '20'], ['d', 'Глубина (мм)', '10'], ['l', 'Длина (пог. м)', '100']],
-    tri: [['a', 'Катет (мм)', '15'], ['l', 'Длина (пог. м)', '100']],
-    circle: [['d', 'Диаметр (мм)', '10'], ['l', 'Длина (пог. м)', '100']],
-    flat: [['s', 'Площадь (м²)', '50'], ['t', 'Толщина слоя (мм)', '2']]
-  };
-  labels[type].forEach(function (f) {
-    const row = document.createElement('div');
-    row.style.display = 'flex';
-    row.style.flexDirection = 'column';
-    row.innerHTML = '<label style="font-family:var(--mono,monospace);font-size:11px;text-transform:uppercase;margin-bottom:2px">' + esc(f[1]) + '</label>';
-    const inp = document.createElement('input');
-    inp.className = 'search-input';
-    inp.id = 'calc_' + f[0];
-    inp.type = 'number';
-    inp.min = '0';
-    inp.placeholder = f[2];
-    row.appendChild(inp);
-    wrap.appendChild(row);
-    fields.push({ id: f[0], inp: inp });
-  });
-  chat.appendChild(wrap);
-  chat.scrollTop = chat.scrollHeight;
-  setTimeout(function () { fields[0].inp.focus(); }, 100);
-  addKB([
-    { text: 'Рассчитать', action: function () { calcPick(type, fields); }, cls: 'cta' },
-    { text: 'Назад', action: function () { calcScreen(window.__calcSku); }, cls: 'back' }
-  ]);
-}
 
 
 function calcResult(type, vals, sku) {
@@ -492,6 +444,7 @@ function aboutScreen() {
     { text: 'Направления применения', action: aboutIndustries },
     { text: 'Сертификаты и стандарты', action: aboutCerts },
     { text: 'Референсы и кейсы', action: aboutCases },
+    { text: 'Реквизиты и условия', action: legalScreen },
     { text: 'В меню', action: mainMenu, cls: 'back' }
   ]);
 }
@@ -588,6 +541,14 @@ function leadForm(prefill) {
   consent.style.gap = '8px';
   consent.style.fontSize = '12px';
   consent.innerHTML = '<input type="checkbox" id="lead_consent" style="margin-top:3px;flex:0 0 auto"><span style="font-size:11px;line-height:1.45;color:var(--ink-3,#6B7280)">Я даю согласие ООО «Силанде РУС» на обработку моих персональных данных (имя, контакт, вопрос) для ответа на обращение, срок хранения 90 дней, и подтверждаю, что ознакомлен с <a href="/privacy.html" target="_blank" rel="noopener" style="color:var(--blue,#0064A3)">политикой обработки персональных данных</a>. Согласие можно отозвать письмом на privacy@silande.ru</span>';
+  const marketing = document.createElement('label');
+  marketing.style.display = 'flex';
+  marketing.style.alignItems = 'flex-start';
+  marketing.style.gap = '8px';
+  marketing.style.fontSize = '11px';
+  marketing.style.marginTop = '2px';
+  marketing.innerHTML = '<input type="checkbox" id="lead_marketing" style="margin-top:3px;flex:0 0 auto"><span style="color:var(--ink-3,#6B7280)">Хочу получать сообщения о новинках и акциях. Согласие необязательное, отзывается в любой момент.</span>';
+  wrap.appendChild(marketing);
   wrap.appendChild(consent);
   chat.appendChild(wrap);
   chat.scrollTop = chat.scrollHeight;
@@ -620,7 +581,8 @@ function submitLead() {
   }
   localStorage.setItem('lastLead', Date.now().toString());
 
-  const payload = { name: name, contact: contact, sku: sku, question: question, calc: calc, client_type: LEAD_TYPE };
+  const mk = document.getElementById('lead_marketing');
+  const payload = { name: name, contact: contact, sku: sku, question: question, calc: calc, client_type: LEAD_TYPE, marketing: (mk === null ? false : mk.checked) };
   LEAD_TYPE = 'webapp';
 
   start('Заявка');
@@ -702,41 +664,7 @@ init();
 
 /* ===== v9: закрытие тупиков и CTA ===== */
 
-function calcPick(type, fields) {
-  const vals = {};
-  let bad = false;
-  fields.forEach(function (f) {
-    const v = parseFloat(f.inp.value);
-    if (isNaN(v) || v <= 0) bad = true;
-    vals[f.id] = v;
-  });
-  if (bad) { addMsg('Заполните все поля положительными числами.'); return; }
-  if (window.__calcSku) {
-    const pre = DB.sku.filter(function (s) { return s.sku === window.__calcSku; })[0];
-    if (pre) { calcResult(type, vals, pre); return; }
-  }
-  start('Калькулятор', ['Меню', 'Калькулятор', 'Выбор продукта']);
-  addMsg(crumbs() + '<span class="label">Калькулятор / Шаг 3</span>Выберите продукт:');
-  const btns = DB.sku.slice(0, 12).map(function (s) {
-    return { text: s.sku, action: function () { calcResult(type, vals, s); } };
-  });
-  btns.push({ text: 'Показать все ' + DB.sku.length, action: function () { calcPickAll(type, vals); } });
-  btns.push({ text: 'Назад к размерам', action: function () { calcInput(type); }, cls: 'back' });
-  btns.push({ text: 'В каталог', action: categoryScreen, cls: 'back' });
-  btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
-  addKB(btns);
-}
 
-function calcPickAll(type, vals) {
-  start('Калькулятор', ['Меню', 'Калькулятор', 'Выбор продукта']);
-  addMsg(crumbs() + '<span class="label">Калькулятор / Шаг 3</span>Все артикулы:');
-  const btns = DB.sku.map(function (s) {
-    return { text: s.sku, action: function () { calcResult(type, vals, s); } };
-  });
-  btns.push({ text: 'Назад к размерам', action: function () { calcInput(type); }, cls: 'back' });
-  btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
-  addKB(btns);
-}
 
 
 
@@ -1119,4 +1047,379 @@ function filterList() {
   if (FILTER.chem !== null) list = list.filter(function (s) { return (s.chemistry || 'Прочее') === FILTER.chem; });
   if (FILTER.comp !== null) list = list.filter(function (s) { return (s.component || '—') === FILTER.comp; });
   return list;
+}
+
+
+/* загрузка UI-теста при ?test=1 */
+if (window.location.search.indexOf('test=1') >= 0) {
+  fetch('/__test/scenario.js').then(function (r) { return r.text(); }).then(function (code) { eval(code); });
+}
+
+
+/* ===== v22: реквизиты, условия и отдельное согласие на рассылку ===== */
+function legalScreen() {
+  start('Реквизиты и условия', ['Меню', 'О компании']);
+  addMsg(crumbs() + '<span class="label">Реквизиты и условия</span>' +
+    'ООО «Силанде РУС» · ИНН и адрес указаны на странице условий.<br><br>' +
+    'Цены, наличие и сроки поставки подтверждает менеджер в коммерческом предложении. ' +
+    'Возврат товара надлежащего качества при дистанционной покупке — в течение семи дней.');
+  addKB([
+    { text: 'Открыть условия и реквизиты', action: function () { window.open('/legal.html', '_blank'); }, cls: 'cta' },
+    { text: 'Политика персональных данных', action: function () { window.open('/privacy.html', '_blank'); } },
+    { text: 'Назад', action: aboutScreen, cls: 'back' },
+    { text: 'В меню', action: mainMenu, cls: 'back' }
+  ]);
+}
+
+
+/* конфигурация домена */
+fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) { window.__cfg = c; }).catch(function () { window.__cfg = { publicUrl: '' }; });
+
+/* ===== v23: калькулятор — фасовки, компонент A, усадка ===== */
+var CALC = { type: null, vals: null, sku: null, packIdx: 0 };
+
+function parsePacks(sku) {
+  var raw = sku.packaging;
+  var items = [];
+  if (Array.isArray(raw)) items = raw.slice();
+  else if (typeof raw === 'string' && raw.length > 0) items = raw.split('·');
+  var dens = parseDensity(sku).value;
+  var out = [];
+  items.forEach(function (it) {
+    var s = String(it).trim();
+    if (s.length === 0) return;
+    var kg = s.match(/([0-9]+([.,][0-9]+)?)\s*кг/i);
+    var ml = s.match(/([0-9]+([.,][0-9]+)?)\s*мл/i);
+    var lt = s.match(/([0-9]+([.,][0-9]+)?)\s*л/i);
+    var val = 0;
+    if (kg) val = parseFloat(kg[1].replace(',', '.'));
+    else if (ml) val = parseFloat(ml[1].replace(',', '.')) / 1000 * dens;
+    else if (lt) val = parseFloat(lt[1].replace(',', '.')) * dens;
+    if (val > 0) out.push({ label: s, kg: val });
+  });
+  if (out.length === 0) out.push({ label: '15 кг', kg: 15 });
+  return out;
+}
+
+function parseAB(sku) {
+  var keys = Object.keys(sku.specs || {});
+  for (var i = 0; i < keys.length; i += 1) {
+    var k = keys[i];
+    if (/соотнош|a:b|смешиван|состав смеси/i.test(k)) {
+      var v = String(sku.specs[k]);
+      var m = v.match(/([0-9]+([.,][0-9]+)?)\s*[:]\s*([0-9]+([.,][0-9]+)?)/);
+      if (m) {
+        var a = parseFloat(m[1].replace(',', '.'));
+        var b = parseFloat(m[3].replace(',', '.'));
+        if (a > 0 && b > 0) return { a: a, b: b, key: k, value: v };
+      }
+    }
+  }
+  return null;
+}
+
+function calcResult(type, vals, sku) {
+  CALC = { type: type, vals: vals, sku: sku, packIdx: 0 };
+  renderCalc();
+}
+
+
+/* ===== v24: шесть режимов калькулятора ===== */
+var LAST_COEF = 0;
+var CALC2 = { mode: null, sub: null, params: {}, sku: null, packIdx: 0, coefIdx: 0 };
+
+var COEFS = [
+  ['без коэффициента', 1.0],
+  ['горизонтальный шов', 1.05],
+  ['вертикальный шов', 1.1],
+  ['потолочный шов', 1.15],
+  ['ручное нанесение', 1.15]
+];
+
+var MODES = [
+  ['seam', 'ШОВ', 'прямоугольный, треугольный, круглый, плоский'],
+  ['igu', 'КРОМКА СТЕКЛОПАКЕТА', 'периметр, ширина и толщина слоя'],
+  ['struct', 'СТРУКТУРНАЯ ВКЛЕЙКА', 'периметр, ширина вклейки, глубина'],
+  ['foam', 'ПЕНА В ПОЛОСТЬ', 'объём полости и выход баллона'],
+  ['primer', 'ПРАЙМЕР', 'площадь основания и норма расхода'],
+  ['tape', 'ЛЕНТА', 'длина, ширина, метраж рулона']
+];
+
+var FIELDS = {
+  'seam:rect': [['w', 'Ширина, мм', '20'], ['d', 'Глубина, мм', '10'], ['l', 'Длина, м', '100'], ['temp', 'Температура на объекте, °C', '23']],
+  'seam:tri': [['a', 'Катет, мм', '15'], ['l', 'Длина, м', '100'], ['temp', 'Температура на объекте, °C', '23']],
+  'seam:circle': [['d', 'Диаметр, мм', '10'], ['l', 'Длина, м', '100'], ['temp', 'Температура на объекте, °C', '23']],
+  'seam:flat': [['s', 'Площадь, м²', '50'], ['t', 'Толщина слоя, мм', '2'], ['temp', 'Температура на объекте, °C', '23']],
+  'igu': [['p', 'Периметр стеклопакета, м', '6'], ['w', 'Ширина слоя, мм', '10'], ['t', 'Толщина слоя, мм', '6'], ['temp', 'Температура на объекте, °C', '23']],
+  'struct': [['p', 'Периметр вклейки, м', '12'], ['w', 'Ширина вклейки, мм', '20'], ['d', 'Глубина вклейки, мм', '10'], ['temp', 'Температура на объекте, °C', '23']],
+  'foam': [['l', 'Длина полости, м', '6'], ['w', 'Ширина полости, мм', '30'], ['d', 'Глубина полости, мм', '60'], ['out', 'Выход баллона, л (по паспорту)', ''], ['temp', 'Температура на объекте, °C', '23']],
+  'primer': [['s', 'Площадь основания, м²', '20'], ['norm', 'Норма расхода, г/м² (по паспорту)', ''], ['temp', 'Температура на объекте, °C', '23']],
+  'tape': [['l', 'Длина проклейки, м', '60'], ['w', 'Ширина ленты, мм', '8'], ['roll', 'Метраж рулона, м (по паспорту)', ''], ['temp', 'Температура на объекте, °C', '23']]
+};
+
+function calcFieldKey() { return CALC2.sub === null ? CALC2.mode : CALC2.mode + ':' + CALC2.sub; }
+
+function calcModeName() {
+  var m = MODES.filter(function (x) { return x[0] === CALC2.mode; })[0];
+  return m ? m[1] : 'РАСЧЁТ';
+}
+
+function calcScreen(preSku) {
+  CALC2 = { mode: null, sub: null, params: {}, sku: preSku || null, packIdx: 0, coefIdx: LAST_COEF };
+  start('Калькулятор', ['Меню', 'Калькулятор']);
+  addMsg(crumbs() + '<span class="label">Калькулятор</span>Что считаем?' + (preSku ? '<br>Артикул: <b>' + esc(preSku) + '</b>' : ''));
+  var btns = MODES.map(function (m) {
+    return {
+      text: m[1] + ' · ' + m[2],
+      action: function () {
+        CALC2.mode = m[0];
+        CALC2.sub = null;
+        if (m[0] === 'seam') calcSeamType(); else modeInput();
+      }
+    };
+  });
+  btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
+  addKB(btns);
+}
+
+function calcSeamType() {
+  start('Калькулятор', ['Меню', 'Калькулятор', 'ШОВ']);
+  addMsg(crumbs() + '<span class="label">Шов</span>Тип шва:');
+  addKB([
+    { text: 'Прямоугольный', action: function () { CALC2.sub = 'rect'; modeInput(); } },
+    { text: 'Треугольный', action: function () { CALC2.sub = 'tri'; modeInput(); } },
+    { text: 'Круглый', action: function () { CALC2.sub = 'circle'; modeInput(); } },
+    { text: 'Плоский', action: function () { CALC2.sub = 'flat'; modeInput(); } },
+    { text: 'Назад', action: function () { calcScreen(CALC2.sku); }, cls: 'back' }
+  ], true);
+}
+
+function modeInput() {
+  var key = calcFieldKey();
+  var fields = FIELDS[key] || [];
+  start('Калькулятор', ['Меню', 'Калькулятор', calcModeName()]);
+  addMsg(crumbs() + '<span class="label">' + esc(calcModeName()) + '</span>Введите исходные данные:');
+  var wrap = document.createElement('div');
+  wrap.style.display = 'flex';
+  wrap.style.flexDirection = 'column';
+  wrap.style.gap = '8px';
+  var ids = [];
+  fields.forEach(function (f) {
+    var row = document.createElement('div');
+    row.style.display = 'flex';
+    row.style.flexDirection = 'column';
+    row.innerHTML = '<label style="font-family:var(--mono,monospace);font-size:11px;text-transform:uppercase;margin-bottom:2px">' + esc(f[1]) + '</label>';
+    var inp = document.createElement('input');
+    inp.className = 'search-input';
+    inp.id = 'cf_' + f[0];
+    inp.type = 'number';
+    inp.min = '0';
+    inp.placeholder = f[2];
+    row.appendChild(inp);
+    wrap.appendChild(row);
+    ids.push(f[0]);
+  });
+  chat.appendChild(wrap);
+  addKB([
+    { text: 'Дальше: выбрать артикул', action: function () { collectParams(ids); modeProduct(); }, cls: 'cta' },
+    { text: 'Назад', action: function () { calcScreen(CALC2.sku); }, cls: 'back' }
+  ]);
+}
+
+function collectParams(ids) {
+  CALC2.params = {};
+  ids.forEach(function (id) {
+    var el = document.getElementById('cf_' + id);
+    if (el === null) return;
+    var v = parseFloat(el.value);
+    CALC2.params[id] = isNaN(v) ? null : v;
+  });
+}
+
+function modeProduct() {
+  start('Калькулятор', ['Меню', 'Калькулятор', calcModeName(), 'Артикул']);
+  addMsg(crumbs() + '<span class="label">Артикул</span>Введите артикул или выберите из списка:');
+  var input = document.createElement('input');
+  input.className = 'search-input';
+  input.placeholder = 'MF2158';
+  chat.appendChild(input);
+  var list = document.createElement('div');
+  list.className = 'kb';
+  chat.appendChild(list);
+
+  function render(q) {
+    list.innerHTML = '';
+    DB.sku.filter(function (s) {
+      if (q.length === 0) return true;
+      return norm(s.sku).indexOf(norm(q)) >= 0;
+    }).slice(0, 8).forEach(function (s) {
+      var b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = s.sku + (s.purpose ? ' — ' + s.purpose : '');
+      b.addEventListener('click', function () { CALC2.sku = s.sku; CALC2.packIdx = 0; renderCalcMode(); });
+      list.appendChild(b);
+    });
+  }
+
+  input.addEventListener('input', function () { render(input.value.trim()); });
+  render('');
+  addKB([
+    { text: 'Назад к данным', action: modeInput, cls: 'back' },
+    { text: 'В меню', action: mainMenu, cls: 'back' }
+  ]);
+  setTimeout(function () { input.focus(); }, 100);
+}
+
+function calcVolume() {
+  var p = CALC2.params;
+  var vol = 0;
+  var area = 0;
+  if (CALC2.mode === 'seam') {
+    if (CALC2.sub === 'rect') vol = (p.w / 1000) * (p.d / 1000) * p.l;
+    if (CALC2.sub === 'tri') vol = Math.pow(p.a / 1000, 2) / 2 * p.l;
+    if (CALC2.sub === 'circle') vol = Math.PI * Math.pow(p.d / 1000, 2) / 4 * p.l;
+    if (CALC2.sub === 'flat') vol = p.s * (p.t / 1000);
+  }
+  if (CALC2.mode === 'igu') vol = p.p * (p.w / 1000) * (p.t / 1000);
+  if (CALC2.mode === 'struct') vol = p.p * (p.w / 1000) * (p.d / 1000);
+  if (CALC2.mode === 'foam') vol = p.l * (p.w / 1000) * (p.d / 1000);
+  if (CALC2.mode === 'primer') area = p.s;
+  if (CALC2.mode === 'tape') area = p.l * (p.w / 1000);
+  return { vol: vol, area: area };
+}
+
+function tempWarn(sku, temp) {
+  if (temp === null || temp === undefined) return '';
+  var keys = Object.keys(sku.specs || {});
+  for (var i = 0; i < keys.length; i += 1) {
+    if (/температур/.test(keys[i].toLowerCase())) {
+      var val = String(sku.specs[keys[i]]);
+      var nums = val.match(/-?[0-9]{1,3}/g);
+      if (nums !== null && nums.length >= 2) {
+        var arr = nums.map(Number);
+        var lo = Math.min.apply(null, arr);
+        var hi = Math.max.apply(null, arr);
+        if (temp < lo || temp > hi) {
+          return '<br><b>Внимание:</b> температура ' + temp + ' °C вне диапазона по паспорту (' + lo + '…' + hi + ' °C).';
+        }
+      }
+    }
+  }
+  return '';
+}
+
+function renderCalcMode() {
+  var sku = DB.sku.filter(function (s) { return s.sku === CALC2.sku; })[0];
+  if (sku === undefined) { calcScreen(null); return; }
+  var p = CALC2.params;
+  var v = calcVolume();
+  var dens = parseDensity(sku);
+  var coef = COEFS[CALC2.coefIdx][1];
+  var mass = 0;
+  var extra = '';
+
+  if (CALC2.mode === 'primer') {
+    if (p.norm === null || p.norm === undefined) {
+      mass = null;
+      extra = '<br><small>Норма расхода в паспорте не указана — введите г/м², чтобы получить массу.</small>';
+    } else {
+      mass = v.area * p.norm / 1000;
+      extra = '<br>Норма расхода: ' + p.norm + ' г/м²';
+    }
+  } else if (CALC2.mode === 'tape') {
+    mass = null;
+    var raw = Array.isArray(sku.packaging) ? sku.packaging.join(' ') : String(sku.packaging || '');
+    var rm = raw.match(/длина\s*([0-9]+([.,][0-9]+)?)\s*м/i);
+    var roll = (p.roll === null || p.roll === undefined) ? (rm ? parseFloat(rm[1].replace(',', '.')) : 0) : p.roll;
+    var rolls = roll > 0 ? Math.ceil(p.l / roll) : 0;
+    extra = '<br>Площадь: ' + v.area.toFixed(2) + ' м²<br>Рулон: ' + (roll > 0 ? roll + ' м' : 'не указан') + '<br>Рулонов: <b>' + (rolls > 0 ? rolls : 'укажите метраж') + '</b>';
+  } else {
+    mass = v.vol * 1e6 * dens.value / 1000;
+  }
+
+  var total = (mass === null) ? null : mass * coef;
+  var packs = parsePacks(sku);
+  var idx = CALC2.packIdx;
+  if (idx >= packs.length) idx = 0;
+  var pack = packs[idx];
+  var count = (total === null) ? 0 : Math.ceil(total / pack.kg);
+
+  var out = '';
+  if (CALC2.mode === 'foam') {
+    var balloon = (p.out === null || p.out === undefined) ? 0 : p.out;
+    var balloons = balloon > 0 ? Math.ceil(v.vol * 1000 / balloon) : 0;
+    out = '<br>Объём полости: <b>' + (v.vol * 1000).toFixed(1) + ' л</b><br>Выход баллона: ' + (balloon > 0 ? balloon + ' л' : 'не указан') + '<br>Баллонов: <b>' + (balloons > 0 ? balloons : 'укажите выход баллона') + '</b>';
+  }
+
+  var abText = '';
+  var ab = parseAB(sku);
+  if (ab !== null && total !== null && CALC2.mode !== 'tape' && CALC2.mode !== 'primer') {
+    var abSum = ab.a + ab.b;
+    abText = '<br>Соотношение по паспорту: ' + esc(ab.value) +
+      '<br>Компонент A: <b>' + (total * ab.a / abSum).toFixed(2) + ' кг</b>' +
+      '<br>Компонент B: <b>' + (total * ab.b / abSum).toFixed(2) + ' кг</b>';
+  } else if (String(sku.component) === '2К' && total !== null) {
+    abText = '<br><small>Соотношение компонентов в паспорте не найдено — уточните у технолога.</small>';
+  }
+
+  var foamText = '';
+  if (String(sku.product_type) === 'Пена') {
+    var shrinkKey = Object.keys(sku.specs || {}).filter(function (x) { return /усадк/i.test(x); })[0];
+    if (shrinkKey) foamText = '<br>Усадка по паспорту: ' + esc(sku.specs[shrinkKey]);
+    else foamText = '<br><small>Усадка пены в паспорте не указана — заложите запас вручную.</small>';
+  }
+
+  start('Калькулятор', ['Меню', 'Калькулятор', calcModeName(), sku.sku]);
+  var msg = crumbs() + '<span class="label">Результат · ' + esc(calcModeName()) + '</span><b>' + esc(sku.sku) + '</b><br><br>';
+  if (CALC2.mode === 'igu' || CALC2.mode === 'struct' || CALC2.mode === 'foam' || CALC2.mode === 'seam') {
+    msg += 'Объём: <b>' + (v.vol * 1e6).toFixed(0) + ' см³</b> (' + (v.vol * 1000).toFixed(2) + ' л)<br>';
+  }
+  if (CALC2.mode !== 'tape' && CALC2.mode !== 'primer') {
+    msg += 'Плотность: ' + dens.value.toFixed(3) + ' г/см³' + dens.warn + '<br>';
+  }
+  if (total !== null) {
+    msg += 'Масса: <b>' + mass.toFixed(2) + ' кг</b><br>';
+    msg += 'Коэффициент: ' + esc(COEFS[CALC2.coefIdx][0]) + ' ×' + coef.toFixed(2) + '<br>';
+    msg += 'Итого к заказу: <b>' + total.toFixed(2) + ' кг</b><br>';
+    msg += 'Фасовка: ' + esc(pack.label) + ' · упаковок: <b>' + count + ' шт</b><br>';
+  }
+  msg += abText + foamText + extra + out + tempWarn(sku, p.temp);
+  addMsg(msg);
+
+  var btns = [];
+  COEFS.forEach(function (c, i) {
+    if (i === CALC2.coefIdx) return;
+    btns.push({ text: 'Коэффициент: ' + c[0] + ' ×' + c[1].toFixed(2), action: function () { CALC2.coefIdx = i; LAST_COEF = i; renderCalcMode(); } });
+  });
+  if (packs.length > 1) {
+    packs.forEach(function (pk, i) {
+      if (i === idx) return;
+      btns.push({ text: 'Фасовка: ' + pk.label, action: function () { CALC2.packIdx = i; renderCalcMode(); } });
+    });
+  }
+  btns.push({
+    text: 'Оставить заявку',
+    action: function () {
+      LEAD_TYPE = 'price';
+      leadForm({
+        sku: sku.sku,
+        question: 'Расчёт: ' + calcModeName(),
+        calc: calcModeName() + '\n' + msg.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 400)
+      });
+    },
+    cls: 'cta'
+  });
+  btns.push({ text: 'Другой режим', action: function () { calcScreen(sku.sku); } });
+  btns.push({ text: 'Карточка SKU', action: function () { showCard(sku); } });
+  btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
+  addKB(btns);
+}
+
+function calcResult(type, vals, sku) {
+  CALC2 = { mode: 'seam', sub: null, params: {}, sku: sku.sku, packIdx: 0, coefIdx: 0 };
+  if (type === 'rect') { CALC2.sub = 'rect'; CALC2.params = { w: vals.w, d: vals.d, l: vals.l, temp: null }; }
+  if (type === 'tri') { CALC2.sub = 'tri'; CALC2.params = { a: vals.a, l: vals.l, temp: null }; }
+  if (type === 'circle') { CALC2.sub = 'circle'; CALC2.params = { d: vals.d, l: vals.l, temp: null }; }
+  if (type === 'flat') { CALC2.sub = 'flat'; CALC2.params = { s: vals.s, t: vals.t, temp: null }; }
+  renderCalcMode();
 }

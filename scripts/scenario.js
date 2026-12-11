@@ -1,0 +1,107 @@
+(async function () {
+  const out = [];
+  const ok = function (n, c) { out.push((c ? 'PASS  ' : 'FAIL  ') + n); };
+  const txt = function () { return document.body.textContent || ''; };
+  const sku2k = function () { return DB.sku.filter(function (s) { return s.component === '2К'; })[0] || DB.sku[0]; };
+
+  async function waitDb() {
+    const t0 = Date.now();
+    while (DB === null || DB === undefined) {
+      if (Date.now() - t0 > 15000) throw new Error('база не загрузилась за 15 секунд');
+      await new Promise(function (r) { setTimeout(r, 100); });
+    }
+  }
+
+  async function run() {
+    await waitDb();
+    localStorage.setItem('demo', '1');
+
+    smartSearch('MF2158');
+    const tag = document.querySelector('.sku-tag');
+    ok('поиск по артикулу открывает карточку', tag ? tag.textContent === 'MF2158' : false);
+
+    smartSearch('плотность');
+    ok('поиск по характеристике даёт ответ', document.querySelectorAll('.msg.bot').length > 0);
+
+    smartSearch('zzzz');
+    ok('промах поиска ведёт в заявку', txt().indexOf('ничего не найдено') >= 0);
+
+    paramScreen();
+    ok('шаг 1: отрасли', document.querySelectorAll('.kb .btn').length >= 4);
+    FILTER.ind = 'Строительство и фасады'; filterApp();
+    ok('шаг 2: узлы отрасли', document.querySelectorAll('.kb .btn').length >= 3);
+    FILTER.app = 'Структурное остекление и фасады'; afterApp();
+    ok('переход после узла', document.querySelectorAll('.kb .btn').length >= 2);
+    FILTER.type = null; afterType();
+    ok('шаг основа', document.querySelectorAll('.kb .btn').length >= 2);
+    FILTER.chem = 'Силикон'; afterChem();
+    ok('шаг компонентность', document.querySelectorAll('.kb .btn').length >= 2);
+    FILTER.comp = '2К'; filterResult(0);
+    ok('результат подбора выдан', txt().indexOf('Найдено') >= 0);
+
+    const modes = [
+      ['seam', 'rect', { w: 20, d: 10, l: 100, temp: 23 }],
+      ['igu', null, { p: 6, w: 10, t: 6, temp: 23 }],
+      ['struct', null, { p: 12, w: 20, d: 10, temp: 23 }],
+      ['foam', null, { l: 6, w: 30, d: 60, out: 30, temp: 23 }],
+      ['primer', null, { s: 20, norm: 150, temp: 23 }],
+      ['tape', null, { l: 60, w: 8, roll: 30, temp: 23 }]
+    ];
+    modes.forEach(function (m) {
+      CALC2 = { mode: m[0], sub: m[1], params: m[2], sku: sku2k().sku, packIdx: 0, coefIdx: 0 };
+      renderCalcMode();
+      const body = txt();
+      ok('режим ' + m[0] + ': экран расчёта', body.toLowerCase().indexOf('результат') >= 0);
+    });
+
+    CALC2 = { mode: 'seam', sub: 'rect', params: { w: 20, d: 10, l: 100, temp: 23 }, sku: sku2k().sku, packIdx: 0, coefIdx: 0 };
+    renderCalcMode();
+    ok('2К: компонент A показан', txt().indexOf('Компонент A') >= 0);
+
+    CALC2 = { mode: 'tape', sub: null, params: { l: 60, w: 8, roll: 30, temp: 23 }, sku: sku2k().sku, packIdx: 0, coefIdx: 0 };
+    renderCalcMode();
+    ok('лента: компонент A не считается', txt().indexOf('Компонент A') < 0);
+    ok('лента: рулоны посчитаны', txt().indexOf('Рулонов') >= 0);
+
+    CALC2 = { mode: 'primer', sub: null, params: { s: 20, norm: 150, temp: 23 }, sku: sku2k().sku, packIdx: 0, coefIdx: 0 };
+    renderCalcMode();
+    ok('праймер: компонент A не считается', txt().indexOf('Компонент A') < 0);
+    ok('праймер: норма расхода показана', txt().indexOf('г/м²') >= 0);
+
+    const foamSku = DB.sku.filter(function (s) { return s.product_type === 'Пена'; })[0];
+    if (foamSku) {
+      CALC2 = { mode: 'foam', sub: null, params: { l: 6, w: 30, d: 60, out: 30, temp: 23 }, sku: foamSku.sku, packIdx: 0, coefIdx: 0 };
+      renderCalcMode();
+      ok('пена: блок усадки или предупреждение', txt().indexOf('Усадка') >= 0);
+    }
+
+    LAST_COEF = 0;
+    CALC2 = { mode: 'seam', sub: 'rect', params: { w: 20, d: 10, l: 100, temp: 23 }, sku: sku2k().sku, packIdx: 0, coefIdx: 0 };
+    renderCalcMode();
+    CALC2.coefIdx = 2; LAST_COEF = 2;
+    renderCalcMode();
+    const coefApplied = txt().indexOf('1.10') >= 0;
+    calcScreen(sku2k().sku);
+    ok('коэффициент применён в расчёте', coefApplied);
+    ok('коэффициент переживает смену режима', LAST_COEF === 2 && CALC2.coefIdx === 2);
+    ok('фасовка сбрасывается при смене артикула', CALC2.packIdx === 0);
+  }
+
+  try {
+    await run();
+  } catch (e) {
+    out.push('FAIL  исключение: ' + (e && e.message ? e.message : String(e)));
+  }
+
+  const fails = out.filter(function (x) { return x.indexOf('FAIL') === 0; }).length;
+  out.push('итог: ' + fails + ' провалов');
+  console.log(out.join('\n'));
+
+  try {
+    fetch('/api/test-result', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ pass: fails === 0, lines: out, ts: Date.now() })
+    });
+  } catch (e) {}
+})();

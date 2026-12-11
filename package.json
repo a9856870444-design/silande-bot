@@ -2,10 +2,21 @@
   "name": "silande-bot",
   "version": "0.3.0",
   "private": true,
+  "description": "SILANDE — каталог герметиков: WebApp + сервер заявок",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node server.js",
     "audit": "python3 audit_bot.py",
     "cards": "python3 fix_cards.py",
-    "check": "node --check public/app.js && python3 fix_cards.py && python3 audit_bot.py"
+    "facets": "python3 build_facets.py",
+    "test:ui": "node scripts/run-ui-test.js",
+    "check": "node --check public/app.js && python3 fix_cards.py && python3 audit_bot.py",
+    "verify": "npm run check && npm run test:ui && npm run serve",
+    "serve": "node scripts/serve.js",
+    "stop": "lsof -ti :8080 | xargs kill -9 || true",
+    "restart": "npm run stop && npm run serve"
   }
 }

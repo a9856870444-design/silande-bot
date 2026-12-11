@@ -1,4 +1,4 @@
-const base = 'http://localhost:8080';
+const base = process.env.BASE_URL || ('http://127.0.0.1:' + (process.env.PORT || 8080));
 const out = [];
 function say(name, ok, extra) { out.push((ok ? 'PASS  ' : 'FAIL  ') + name + (extra ? '  ' + extra : '')); }
 

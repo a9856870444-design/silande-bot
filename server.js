@@ -49,7 +49,7 @@ async function sendBitrix(lead) {
   b.set('fields[TITLE]', 'SILANDE ' + (lead.client_type || 'webapp') + ': ' + (lead.sku || lead.name || 'заявка'));
   b.set('fields[NAME]', lead.name || 'Заявка с бота');
   b.set('fields[PHONE]', lead.contact || '');
-  b.set('fields[COMMENTS]', 'SKU: ' + (lead.sku || '—') + '\nВопрос: ' + (lead.question || '—') + '\nТип: ' + (lead.client_type || '—') + (lead.calc ? '\nРасчёт:\n' + lead.calc : ''));
+  b.set('fields[COMMENTS]', (lead.marketing ? 'Согласие на рассылку: да\n' : '') + 'SKU: ' + (lead.sku || '—') + '\nВопрос: ' + (lead.question || '—') + '\nТип: ' + (lead.client_type || '—') + (lead.calc ? '\nРасчёт:\n' + lead.calc : ''));
   b.set('fields[SOURCE_ID]', 'WEB');
   try {
     const r = await fetch(WH + '/crm.lead.add.json', { method: 'POST', body: b });
@@ -100,6 +100,33 @@ http.createServer(async (req, res) => {
     return json(200, { ok: true, removed: rows.length - kept.length });
   }
 
+  if (p === '/__test/scenario.js') {
+    const f = path.join(ROOT, 'scripts', 'scenario.js');
+    if (fs.existsSync(f) === false) return json(404, { ok: false });
+    res.writeHead(200, { 'content-type': 'application/javascript; charset=utf-8' });
+    res.end(fs.readFileSync(f, 'utf8'));
+    return;
+  }
+
+  if (p === '/api/test-result') {
+    const store = path.join(ROOT, 'data', 'ui-test.json');
+    if (req.method === 'POST') {
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      fs.mkdirSync(path.dirname(store), { recursive: true });
+      fs.writeFileSync(store, body, 'utf8');
+      return json(200, { ok: true });
+    }
+    if (fs.existsSync(store) === false) return json(200, { ok: false, ready: false });
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(fs.readFileSync(store, 'utf8'));
+    return;
+  }
+
+  if (p === '/api/config') {
+    return json(200, { publicUrl: String(process.env.PUBLIC_URL || '') });
+  }
+
   if (p === '/api/health') return json(200, { ok: true });
 
   if (p === '/api/search' && req.method === 'POST') {
@@ -136,4 +163,4 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
     res.end(buf);
   });
-}).listen(PORT, () => console.log('http://localhost:' + PORT));
+}).listen(PORT, () => console.log('порт ' + PORT + ' · домен берётся из PUBLIC_URL'));

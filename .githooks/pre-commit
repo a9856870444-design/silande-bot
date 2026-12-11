@@ -4,6 +4,15 @@ node --check public/app.js
 python3 fix_cards.py > /dev/null
 if ! python3 audit_bot.py; then
   echo ""
-  echo "КОММИТ ОСТАНОВЛЕН: аудит нашёл долги. Исправь или используй git commit --no-verify"
+  echo "КОММИТ ОСТАНОВЛЕН: аудит нашёл долги."
   exit 1
+fi
+if [ "$SKIP_UI" = "1" ]; then
+  echo "UI-тест пропущен по SKIP_UI=1"
+else
+  if ! node scripts/run-ui-test.js; then
+    echo ""
+    echo "КОММИТ ОСТАНОВЛЕН: UI-сценарий провален."
+    exit 1
+  fi
 fi
