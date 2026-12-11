@@ -1054,6 +1054,9 @@ function filterList() {
 if (window.location.search.indexOf('test=1') >= 0) {
   fetch('/__test/scenario.js').then(function (r) { return r.text(); }).then(function (code) { eval(code); });
 }
+if (window.location.search.indexOf('probe=docs') >= 0) {
+  fetch('/__test/probe-docs.js').then(function (r) { return r.text(); }).then(function (code) { eval(code); });
+}
 
 
 /* ===== v22: реквизиты, условия и отдельное согласие на рассылку ===== */

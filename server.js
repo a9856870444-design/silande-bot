@@ -100,8 +100,8 @@ http.createServer(async (req, res) => {
     return json(200, { ok: true, removed: rows.length - kept.length });
   }
 
-  if (p === '/__test/scenario.js') {
-    const f = path.join(ROOT, 'scripts', 'scenario.js');
+  if (p.indexOf('/__test/') === 0) {
+    const f = path.join(ROOT, 'scripts', path.basename(p.slice(8)));
     if (fs.existsSync(f) === false) return json(404, { ok: false });
     res.writeHead(200, { 'content-type': 'application/javascript; charset=utf-8' });
     res.end(fs.readFileSync(f, 'utf8'));
