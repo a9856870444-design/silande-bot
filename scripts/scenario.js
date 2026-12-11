@@ -123,6 +123,37 @@
     ok('поле расчёт заполнено', calcField ? calcField.value.length > 20 : false);
     ok('в расчёте есть режим и итог', calcField ? (calcField.value.indexOf('Режим:') >= 0 && calcField.value.indexOf('Итого к заказу') >= 0) : false);
 
+
+    /* поиск в каталоге: краевые случаи */
+    skuList('Силикон', 0);
+    const bars = Array.from(document.querySelectorAll('.search-input'));
+    const bar = bars[bars.length - 1];
+    const boxes = Array.from(document.querySelectorAll('.kb'));
+    const listBox = boxes[boxes.length - 1];
+    const cnt = function () { return listBox.querySelectorAll('.btn').length; };
+
+    ok('каталог: пустой запрос показывает список', cnt() > 0);
+
+    bar.value = 'мф881';
+    bar.dispatchEvent(new Event('input'));
+    await new Promise(function (r) { setTimeout(r, 120); });
+    ok('каталог: кириллица находит MF881', txt().indexOf('MF881') >= 0 && cnt() >= 1);
+
+    bar.value = 'MF881';
+    bar.dispatchEvent(new Event('input'));
+    await new Promise(function (r) { setTimeout(r, 120); });
+    const cntUpper = cnt();
+
+    bar.value = 'mf881';
+    bar.dispatchEvent(new Event('input'));
+    await new Promise(function (r) { setTimeout(r, 120); });
+    ok('каталог: регистр не важен', cnt() === cntUpper && cntUpper > 0);
+
+    bar.value = 'zzz';
+    bar.dispatchEvent(new Event('input'));
+    await new Promise(function (r) { setTimeout(r, 120); });
+    ok('каталог: пустой результат сообщает об этом', txt().indexOf('ничего нет') >= 0);
+
     LEAD_TYPE = 'webapp';
     leadForm({ sku: 'MF2158', question: 'проверка событий' });
     document.getElementById('lead_name').value = 'Тест Событий';
