@@ -167,11 +167,15 @@ http.createServer(async (req, res) => {
   }
 
   if (p.indexOf('/docs/') === 0) {
-    const name = path.basename(p.slice(6));
+    const raw = p.slice(6);
+    const name = path.basename(raw);
     const f = path.join(ROOT, 'docs', name);
+    const ext = path.extname(name).toLowerCase();
+    if (ext !== '.pdf') return json(403, { ok: false, error: 'only pdf' });
+    if (name.indexOf('..') >= 0) return json(403, { ok: false, error: 'forbidden' });
+    if (f.indexOf(path.join(ROOT, 'docs')) !== 0) return json(403, { ok: false, error: 'forbidden' });
     if (fs.existsSync(f) === false) return json(404, { ok: false, error: 'file not found' });
-    const ext = path.extname(f).toLowerCase();
-    res.writeHead(200, { 'content-type': ext === '.pdf' ? 'application/pdf' : 'application/octet-stream', 'cache-control': 'public, max-age=3600' });
+    res.writeHead(200, { 'content-type': 'application/pdf', 'cache-control': 'public, max-age=3600' });
     res.end(fs.readFileSync(f));
     return;
   }
