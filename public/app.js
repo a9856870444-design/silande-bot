@@ -219,49 +219,7 @@ function mainMenu() {
   chat.scrollTop = chat.scrollHeight;
 }
 
-function specGroups(sku) {
-  const groups = {
-    'Основное': [],
-    'Технические характеристики': [],
-    'Температура и стойкость': [],
-    'Условия применения': [],
-    'Упаковка и хранение': [],
-    'Соответствие': []
-  };
-  Object.entries(sku.specs || {}).forEach(function (pair) {
-    const k = pair[0];
-    const v = pair[1];
-    const s = String(v === undefined || v === null ? '' : v).trim();
-    if (s.length === 0 || s === k) return;
-    if (s.charAt(0) === '(' && s.charAt(s.length - 1) === ')') return;
-    const kl = k.toLowerCase();
-    if (/температур|термо|мороз|уф|стойкост|огнестойк|класс/.test(kl)) groups['Температура и стойкость'].push(pair);
-    else if (/время|жизн|отвержд|высыхан|расход|скорость/.test(kl)) groups['Условия применения'].push(pair);
-    else if (/упаков|хранен|фасов|срок|вес|масса|объем|объём|банка|туба|картридж/.test(kl)) groups['Упаковка и хранение'].push(pair);
-    else if (/rohs|reach|гост|стандарт|сертифик|iso|gb/.test(kl)) groups['Соответствие'].push(pair);
-    else groups['Технические характеристики'].push(pair);
-  });
-  return groups;
-}
 
-function buildCardHtml(sku) {
-  let h = '<span class="label">SKU</span><div class="sku-tag">' + esc(sku.sku) + '</div>';
-  if (sku.name && sku.name !== sku.sku) h += '<div class="sku-name">' + esc(sku.name) + '</div>';
-  const rows = [
-    ['Тип', sku.product_type],
-    ['Химия', sku.chemistry],
-    ['Компонентность', sku.component],
-    ['Назначение', sku.purpose]
-  ];
-  rows.forEach(function (r) {
-    if (r[1] && r[1] !== '—') h += '<div class="spec"><span class="k">' + esc(r[0]) + '</span><span class="v">' + esc(r[1]) + '</span></div>';
-  });
-  if (sku.packaging) {
-    const p = Array.isArray(sku.packaging) ? sku.packaging.join(' · ') : sku.packaging;
-    if (p && p !== '—') h += '<div class="spec"><span class="k">Фасовка</span><span class="v">' + esc(p) + '</span></div>';
-  }
-  return h;
-}
 
 function buildPanelHtml(sku) {
   let h = '<div class="panel-title">' + esc(sku.sku) + '</div>';
@@ -372,59 +330,8 @@ function skuList(cat, page) {
   addKB([{ text: 'К категориям', action: categoryScreen, cls: 'back' }, { text: 'В меню', action: mainMenu, cls: 'back' }]);
 }
 
-function paramScreen() {
-  start('Подбор');
-  addMsg(crumbs() + '<span class="label">Подбор / Шаг 1</span>Выберите химию:');
-  const cats = [];
-  DB.sku.forEach(function (s) {
-    if (s.chemistry && cats.indexOf(s.chemistry) === -1) cats.push(s.chemistry);
-  });
-  const btns = cats.map(function (c) {
-    const n = DB.sku.filter(function (s) { return s.chemistry === c; }).length;
-    return { text: c + ' (' + n + ')', action: function () { paramComponent(c); } };
-  });
-  btns.push({ text: 'Все химии (' + DB.sku.length + ')', action: function () { paramComponent(null); } });
-  btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
-  addKB(btns, true);
-}
 
-function paramComponent(chem) {
-  start('Подбор', ['Меню', 'Подбор', chem || 'Все химии']);
-  const base = chem === null ? DB.sku : DB.sku.filter(function (s) { return s.chemistry === chem; });
-  addMsg(crumbs() + '<span class="label">Подбор / Шаг 2</span>Компонентность:');
-  const comps = [];
-  base.forEach(function (s) {
-    if (s.component && s.component !== '—' && comps.indexOf(s.component) === -1) comps.push(s.component);
-  });
-  const btns = comps.map(function (c) {
-    const n = base.filter(function (s) { return s.component === c; }).length;
-    return { text: c + ' (' + n + ')', action: function () { paramResult(chem, c); } };
-  });
-  btns.push({ text: 'Любая (' + base.length + ')', action: function () { paramResult(chem, null); } });
-  btns.push({ text: 'Назад', action: paramScreen, cls: 'back' });
-  addKB(btns, true);
-}
 
-function paramResult(chem, comp) {
-  start('Подбор', ['Меню', 'Подбор', chem || 'Все химии']);
-  let list = DB.sku;
-  if (chem !== null) list = list.filter(function (s) { return s.chemistry === chem; });
-  if (comp !== null) list = list.filter(function (s) { return s.component === comp; });
-  addMsg(crumbs() + '<span class="label">Подбор / Результат</span>Найдено: ' + list.length + ' SKU');
-  if (list.length === 0) {
-    addKB([
-      { text: 'Оставить заявку технологу', action: function () { LEAD_TYPE = 'tech'; leadForm({ question: 'Подбор: ' + (chem || 'любая химия') + ', ' + (comp || 'любая компонентность') }); }, cls: 'cta' },
-      { text: 'Начать заново', action: paramScreen, cls: 'back' }
-    ]);
-    return;
-  }
-  const btns = list.map(function (s) {
-    return { text: s.sku + (s.purpose ? ' — ' + s.purpose : ''), action: function () { showCard(s); } };
-  });
-  btns.push({ text: 'Начать заново', action: paramScreen, cls: 'back' });
-  btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
-  addKB(btns);
-}
 
 function parseDensity(sku) {
   const entry = Object.entries(sku.specs || {}).filter(function (p) { return /плотност/i.test(p[0]); })[0];
@@ -501,31 +408,6 @@ function calcInput(type) {
   ]);
 }
 
-function calcPick(type, fields) {
-  const vals = {};
-  let bad = false;
-  fields.forEach(function (f) {
-    const v = parseFloat(f.inp.value);
-    if (isNaN(v) || v <= 0) bad = true;
-    vals[f.id] = v;
-  });
-  if (bad) { addMsg('Заполните все поля положительными числами.'); return; }
-  if (window.__calcSku) {
-    const sku = DB.sku.filter(function (s) { return s.sku === window.__calcSku; })[0];
-    if (sku) { calcResult(type, vals, sku); return; }
-  }
-  start('Калькулятор', ['Меню', 'Калькулятор']);
-  addMsg(crumbs() + '<span class="label">Калькулятор / Шаг 3</span>Выберите продукт:');
-  pager(DB.sku.map(function (s) {
-    return { title: s.sku, action: function () { calcResult(type, vals, s); } };
-  }), 0, function (p) {
-    start('Калькулятор', ['Меню', 'Калькулятор']);
-    addMsg(crumbs() + '<span class="label">Калькулятор / Шаг 3</span>Выберите продукт:');
-    pager(DB.sku.map(function (s) {
-      return { title: s.sku, action: function () { calcResult(type, vals, s); } };
-    }), p, arguments.callee, 'Продукт');
-  }, 'Продукт');
-}
 
 function calcResult(type, vals, sku) {
   start('Калькулятор', ['Меню', 'Калькулятор', sku.sku]);
@@ -586,14 +468,6 @@ function skuQA(sku) {
   addKB(btns);
 }
 
-function showQA(item, sku) {
-  start(sku.sku, ['Меню', 'Q&A', sku.sku]);
-  addMsg(crumbs() + '<span class="label">Q</span><strong>' + esc(item.q) + '</strong><div class="divider"></div><span class="label">A</span>' + esc(item.a));
-  addKB([
-    { text: 'Открыть карточку ' + sku.sku, action: function () { showCard(sku); }, cls: 'cta' },
-    { text: 'К вопросам', action: function () { skuQA(sku); }, cls: 'back' }
-  ]);
-}
 
 function docsScreen() {
   start('Документы');
@@ -610,20 +484,6 @@ function docsScreen() {
   addKB([{ text: 'В меню', action: mainMenu, cls: 'back' }]);
 }
 
-function docsShow(sku) {
-  start(sku.sku, ['Меню', 'Документы', sku.sku]);
-  const files = (sku.variants || []).filter(function (v) { return v.file; });
-  let msg = crumbs() + '<span class="label">' + esc(sku.sku) + ' / Документы</span>';
-  if (files.length === 0) msg += 'Файлы для этого артикула ещё не подключены.';
-  else msg += 'Доступно файлов: ' + files.length + '.';
-  addMsg(msg);
-  const btns = files.map(function (v) {
-    return { text: 'TDS: ' + v.file, action: function () { window.open('docs/' + encodeURIComponent(v.file), '_blank'); } };
-  });
-  btns.push({ text: 'Запросить TDS/MSDS', action: function () { LEAD_TYPE = 'tech'; leadForm({ sku: sku.sku, question: 'Запрос документов: TDS и MSDS' }); }, cls: 'cta' });
-  btns.push({ text: 'К списку', action: docsScreen, cls: 'back' });
-  addKB(btns);
-}
 
 function aboutScreen() {
   start('О компании');
@@ -636,22 +496,6 @@ function aboutScreen() {
   ]);
 }
 
-function aboutIndustries() {
-  start('Отрасли', ['Меню', 'О компании']);
-  addMsg(crumbs() + '<span class="label">О компании / Отрасли</span>Выберите направление:');
-  const list = [
-    ['Строительство', 'ИЖС · Коммерческое · Стеклопакеты · Мокрые зоны'],
-    ['Инфраструктура', 'Дороги · Мосты · Аэропорты · Метро · Тоннели'],
-    ['Транспорт', 'Авто · ЖД · Авиация · Судостроение'],
-    ['Промышленность', 'Солнечная энергетика · LED · Антикоррозия'],
-    ['Специальное', 'Военное назначение · Огнестойкие конструкции']
-  ];
-  const btns = list.map(function (x) {
-    return { text: x[0], action: function () { aboutIndustryDetail(x[0], x[1]); } };
-  });
-  btns.push({ text: 'Назад', action: aboutScreen, cls: 'back' });
-  addKB(btns);
-}
 
 function aboutIndustryDetail(name, text) {
   start(name, ['Меню', 'О компании', name]);
@@ -805,42 +649,6 @@ function submitLead() {
   });
 }
 
-function compareScreen() {
-  start('Сравнение', ['Меню', 'Сравнение']);
-  if (COMPARE.length === 0) {
-    addMsg(crumbs() + '<span class="label">Сравнение</span>Список пуст. Откройте карточку и нажмите «Сравнить».');
-    addKB([{ text: 'В меню', action: mainMenu, cls: 'back' }]);
-    return;
-  }
-  const items = COMPARE.map(function (code) {
-    return DB.sku.filter(function (s) { return s.sku === code; })[0];
-  }).filter(Boolean);
-
-  let h = crumbs() + '<span class="label">Сравнение / ' + items.length + ' SKU</span>';
-  h += '<table style="width:100%;font-size:11px;border-collapse:collapse">';
-  h += '<tr><td></td>' + items.map(function (s) { return '<td><b>' + esc(s.sku) + '</b></td>'; }).join('') + '</tr>';
-  [['Химия', 'chemistry'], ['Компонент', 'component'], ['Тип', 'product_type'], ['Назначение', 'purpose']].forEach(function (f) {
-    h += '<tr><td style="opacity:.6">' + esc(f[0]) + '</td>' + items.map(function (s) {
-      return '<td>' + esc(s[f[1]] || '—') + '</td>';
-    }).join('') + '</tr>';
-  });
-  h += '<tr><td style="opacity:.6">Фасовка</td>' + items.map(function (s) {
-    const v = Array.isArray(s.packaging) ? s.packaging.join(', ') : (s.packaging || '—');
-    return '<td>' + esc(v) + '</td>';
-  }).join('') + '</tr>';
-  [['Плотность', 'плотност'], ['Температура', 'температур']].forEach(function (f) {
-    h += '<tr><td style="opacity:.6">' + esc(f[0]) + '</td>' + items.map(function (s) {
-      const e = Object.entries(s.specs || {}).filter(function (x) { return x[0].toLowerCase().indexOf(f[1]) >= 0; })[0];
-      return '<td>' + esc(e ? e[1] : '—') + '</td>';
-    }).join('') + '</tr>';
-  });
-  h += '</table>';
-  addMsg(h);
-  addKB([
-    { text: 'Очистить', action: function () { COMPARE.length = 0; compareScreen(); } },
-    { text: 'В меню', action: mainMenu, cls: 'back' }
-  ]);
-}
 
 function showFav() {
   start('Избранное', ['Меню', 'Избранное']);
@@ -930,47 +738,7 @@ function calcPickAll(type, vals) {
   addKB(btns);
 }
 
-function paramComponent(chem) {
-  start('Подбор', ['Меню', 'Подбор', chem || 'Все химии']);
-  const base = chem === null ? DB.sku : DB.sku.filter(function (s) { return s.chemistry === chem; });
-  addMsg(crumbs() + '<span class="label">Подбор / Шаг 2</span>Компонентность:');
-  const comps = [];
-  base.forEach(function (s) {
-    if (s.component && s.component !== '—' && comps.indexOf(s.component) === -1) comps.push(s.component);
-  });
-  const btns = comps.map(function (c) {
-    const n = base.filter(function (s) { return s.component === c; }).length;
-    return { text: c + ' (' + n + ')', action: function () { paramResult(chem, c); } };
-  });
-  btns.push({ text: 'Любая (' + base.length + ')', action: function () { paramResult(chem, null); } });
-  btns.push({ text: 'Назад', action: paramScreen, cls: 'back' });
-  btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
-  addKB(btns, true);
-}
 
-function paramResult(chem, comp) {
-  start('Подбор', ['Меню', 'Подбор', chem || 'Все химии']);
-  let list = DB.sku;
-  if (chem !== null) list = list.filter(function (s) { return s.chemistry === chem; });
-  if (comp !== null) list = list.filter(function (s) { return s.component === comp; });
-  addMsg(crumbs() + '<span class="label">Подбор / Результат</span>Найдено: ' + list.length + ' артикулов');
-  if (list.length === 0) {
-    addKB([
-      { text: 'Оставить заявку технологу', action: function () { LEAD_TYPE = 'tech'; leadForm({ question: 'Подбор: ' + (chem || 'любая химия') + ', ' + (comp || 'любая компонентность') }); }, cls: 'cta' },
-      { text: 'Начать заново', action: paramScreen, cls: 'back' },
-      { text: 'В каталог', action: categoryScreen, cls: 'back' },
-      { text: 'В меню', action: mainMenu, cls: 'back' }
-    ]);
-    return;
-  }
-  const btns = list.map(function (s) {
-    return { text: s.sku + (s.purpose ? ' — ' + s.purpose : ''), action: function () { showCard(s); } };
-  });
-  btns.push({ text: 'Начать заново', action: paramScreen, cls: 'back' });
-  btns.push({ text: 'В каталог', action: categoryScreen, cls: 'back' });
-  btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
-  addKB(btns);
-}
 
 function aboutIndustries() {
   start('Отрасли', ['Меню', 'О компании']);
@@ -1099,33 +867,6 @@ function buildCardHtml(sku) {
 }
 
 /* ===== v15: расширенная классификация характеристик ===== */
-function specGroups(sku) {
-  const groups = {
-    'Технологические свойства': [],
-    'Прочность и деформация': [],
-    'Температура и стойкость': [],
-    'Химическая стойкость': [],
-    'Упаковка и хранение': [],
-    'Соответствие': [],
-    'Прочее': []
-  };
-  Object.entries(sku.specs || {}).forEach(function (pair) {
-    const k = pair[0];
-    const v = pair[1];
-    const s = String(v === undefined || v === null ? '' : v).trim();
-    if (s.length === 0 || s === k) return;
-    if (s.charAt(0) === '(' && s.charAt(s.length - 1) === ')') return;
-    const kl = k.toLowerCase();
-    if (/упаков|хранен|фасов|срок|картридж|банка|туба|коробк|канистр|ведро|мешок/.test(kl)) groups['Упаковка и хранение'].push(pair);
-    else if (/rohs|reach|гост|стандарт|сертифик|iso|gb\/t|gb |astm|etag|eta|класс/.test(kl)) groups['Соответствие'].push(pair);
-    else if (/температур|термо|мороз|жаропроч|уф|огнестойк|стойкость к уф/.test(kl)) groups['Температура и стойкость'].push(pair);
-    else if (/nacl|na cl|so2|кислот|щелоч|растворител|масло|бензин|топлив|химическ|корроз/.test(kl)) groups['Химическая стойкость'].push(pair);
-    else if (/прочност|разрыв|растяжен|удлинен|адгези|твердост|шор|модуль|сдвиг|эластич|деформац|усталост|когезион|усадк|восстановлен|провисан|липкост|включения газа/.test(kl)) groups['Прочность и деформация'].push(pair);
-    else if (/вязкост|время|жизнеспособ|отвержд|вспениван|экструз|плотност|состав|цвет|внешний вид|тиксотроп|расход|скорост|пропорц|а:b|соотнош/.test(kl)) groups['Технологические свойства'].push(pair);
-    else groups['Прочее'].push(pair);
-  });
-  return groups;
-}
 
 
 /* ===== v16: условия применения отделены от технологических свойств ===== */
@@ -1157,4 +898,225 @@ function specGroups(sku) {
     else groups['Прочее'].push(pair);
   });
   return groups;
+}
+
+/* ===== v17: логичный фильтр по применению ===== */
+var FILTER = { app: null, chem: null, comp: null };
+
+
+
+
+
+
+
+/* ===== v18: иерархический фильтр: отрасль, узел, основа, компонентность ===== */
+var IND_MAP = {
+  'Строительство и фасады': ['Структурное остекление и фасады', 'Стеклопакеты и вторичный контур', 'Санитарные зоны', 'Монтажные швы и уплотнение', 'Камень и облицовка'],
+  'Инфраструктура': ['Дороги, мосты, инфраструктура'],
+  'Промышленность': ['Электроника и приборы', 'Покрытия и защита', 'Промышленность и транспорт'],
+  'Специальные задачи': ['Огнезащита и термостойкость', 'Подготовка поверхности']
+};
+
+var FILTER = { ind: null, app: null, chem: null, comp: null };
+
+
+
+
+
+
+
+
+/* ===== v19: тип продукта отдельным шагом, узлы по отраслям ===== */
+var IND_MAP = {
+  'Строительство и фасады': ['Структурное остекление и фасады', 'Стеклопакеты и вторичный контур', 'Санитарные зоны', 'Монтажные швы и уплотнение', 'Камень и облицовка', 'Покрытия и защита'],
+  'Инфраструктура': ['Дороги, мосты, инфраструктура'],
+  'Промышленность': ['Электроника и приборы', 'Промышленность и транспорт'],
+  'Специальные задачи': ['Огнезащита и термостойкость', 'Подготовка поверхности']
+};
+
+var FILTER = { ind: null, app: null, type: null, chem: null, comp: null };
+
+function filterCrumbs() {
+  var p = ['Меню', 'Подбор'];
+  [FILTER.ind, FILTER.app, FILTER.type, FILTER.chem, FILTER.comp].forEach(function (x) {
+    if (x !== null) p.push(x);
+  });
+  return p;
+}
+
+
+
+
+
+
+
+function filterResult(page) {
+  start('', filterCrumbs());
+  var list = filterList();
+  addMsg(crumbs() + '<span class="label">Подбор · результат</span>Найдено ' + list.length + ' артикулов');
+  if (list.length === 0) {
+    addKB([
+      { text: 'Заявка технологу', action: function () { LEAD_TYPE = 'tech'; leadForm({ question: 'Подбор без результата: ' + filterCrumbs().join(' / ') }); }, cls: 'cta' },
+      { text: 'Сбросить подбор', action: paramScreen, cls: 'back' },
+      { text: 'В меню', action: mainMenu, cls: 'back' }
+    ]);
+    return;
+  }
+  pager(list.map(function (s) {
+    return { title: s.sku + (s.purpose ? ' — ' + s.purpose : ''), action: function () { showCard(s); } };
+  }), page || 0, function (p) { filterResult(p); }, 'Результат подбора');
+  addKB([
+    { text: 'Изменить тип', action: filterType, cls: 'back' },
+    { text: 'Изменить основу', action: filterChem, cls: 'back' },
+    { text: 'Сбросить подбор', action: paramScreen, cls: 'back' },
+    { text: 'В меню', action: mainMenu, cls: 'back' }
+  ]);
+}
+
+/* ===== v20: шаги пропускаются, если выбора нет ===== */
+function uniqValues(list, fn) {
+  var out = [];
+  list.forEach(function (s) {
+    var v = fn(s);
+    if (out.indexOf(v) === -1) out.push(v);
+  });
+  return out;
+}
+
+function afterApp() {
+  var base = filterList();
+  var types = uniqValues(base, function (s) { return s.product_type || 'Не указан'; });
+  if (types.length <= 1) {
+    FILTER.type = types.length === 1 ? types[0] : null;
+    afterType();
+    return;
+  }
+  filterType();
+}
+
+function afterType() {
+  var base = filterList();
+  var chems = uniqValues(base, function (s) { return s.chemistry || 'Прочее'; });
+  if (chems.length <= 1) {
+    FILTER.chem = chems.length === 1 ? chems[0] : null;
+    afterChem();
+    return;
+  }
+  filterChem();
+}
+
+function afterChem() {
+  var base = filterList();
+  var comps = uniqValues(base, function (s) { return s.component || '—'; });
+  if (comps.length <= 1) {
+    FILTER.comp = null;
+    filterResult(0);
+    return;
+  }
+  filterCompStep();
+}
+
+function paramScreen() {
+  FILTER = { ind: null, app: null, type: null, chem: null, comp: null };
+  start('', ['Меню', 'Подбор']);
+  addMsg(crumbs() + '<span class="label">Подбор</span><b>Отрасль</b><br><small>Знаете артикул — быстрее через поиск в главном меню.</small>');
+  var btns = Object.keys(IND_MAP).map(function (ind) {
+    var seen = {};
+    DB.sku.forEach(function (s) {
+      (s.application || []).forEach(function (a) {
+        if (IND_MAP[ind].indexOf(a) >= 0) seen[s.sku] = 1;
+      });
+    });
+    return { text: ind + ' (' + Object.keys(seen).length + ')', action: function () { FILTER.ind = ind; filterApp(); } };
+  });
+  btns.push({ text: 'Весь каталог (' + DB.sku.length + ')', action: function () { FILTER.ind = null; afterApp(); } });
+  btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
+  addKB(btns);
+}
+
+function filterApp() {
+  start('', filterCrumbs());
+  addMsg(crumbs() + '<span class="label">Подбор</span><b>Узел применения</b>');
+  var btns = [];
+  (IND_MAP[FILTER.ind] || []).forEach(function (a) {
+    var n = DB.sku.filter(function (s) { return (s.application || []).indexOf(a) >= 0; }).length;
+    if (n > 0) btns.push({ text: a + ' (' + n + ')', action: function () { FILTER.app = a; afterApp(); } });
+  });
+  btns.push({ text: 'Все узлы отрасли', action: function () { FILTER.app = null; afterApp(); } });
+  btns.push({ text: 'Назад к отрасли', action: paramScreen, cls: 'back' });
+  btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
+  addKB(btns);
+}
+
+function filterType() {
+  start('', filterCrumbs());
+  var base = filterList();
+  addMsg(crumbs() + '<span class="label">Подбор</span><b>Тип продукта</b> · подходит ' + base.length);
+  var counts = {};
+  base.forEach(function (s) {
+    var t = s.product_type || 'Не указан';
+    counts[t] = (counts[t] || 0) + 1;
+  });
+  var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+  var btns = keys.map(function (t) {
+    return { text: t + ' (' + counts[t] + ')', action: function () { FILTER.type = t; afterType(); } };
+  });
+  btns.push({ text: 'Показать все ' + base.length, action: function () { FILTER.type = null; afterType(); } });
+  btns.push({ text: 'Назад к узлу', action: FILTER.ind === null ? paramScreen : filterApp, cls: 'back' });
+  btns.push({ text: 'Сбросить подбор', action: paramScreen, cls: 'back' });
+  addKB(btns, true);
+}
+
+function filterChem() {
+  start('', filterCrumbs());
+  var base = filterList();
+  addMsg(crumbs() + '<span class="label">Подбор</span><b>Основа</b> · подходит ' + base.length);
+  var counts = {};
+  base.forEach(function (s) {
+    var c = s.chemistry || 'Прочее';
+    counts[c] = (counts[c] || 0) + 1;
+  });
+  var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+  var btns = keys.map(function (c) {
+    return { text: c + ' (' + counts[c] + ')', action: function () { FILTER.chem = c; afterChem(); } };
+  });
+  btns.push({ text: 'Показать все ' + base.length, action: function () { FILTER.chem = null; afterChem(); } });
+  btns.push({ text: 'Назад к типу', action: filterType, cls: 'back' });
+  btns.push({ text: 'Сбросить подбор', action: paramScreen, cls: 'back' });
+  addKB(btns, true);
+}
+
+function filterCompStep() {
+  start('', filterCrumbs());
+  var base = filterList();
+  addMsg(crumbs() + '<span class="label">Подбор</span><b>Компонентность</b> · подходит ' + base.length);
+  var counts = {};
+  base.forEach(function (s) {
+    var c = s.component || 'не указана';
+    counts[c] = (counts[c] || 0) + 1;
+  });
+  var btns = Object.keys(counts).map(function (c) {
+    return { text: c + ' (' + counts[c] + ')', action: function () { FILTER.comp = (c === 'не указана') ? null : c; filterResult(0); } };
+  });
+  btns.push({ text: 'Показать все ' + base.length, action: function () { FILTER.comp = null; filterResult(0); } });
+  btns.push({ text: 'Назад к основе', action: filterChem, cls: 'back' });
+  btns.push({ text: 'Сбросить подбор', action: paramScreen, cls: 'back' });
+  addKB(btns, true);
+}
+
+/* ===== v21: отрасль остаётся ограничением, даже если узлы не выбраны ===== */
+function filterList() {
+  var list = DB.sku.slice();
+  if (FILTER.app !== null) {
+    list = list.filter(function (s) { return (s.application || []).indexOf(FILTER.app) >= 0; });
+  } else if (FILTER.ind !== null) {
+    var allowed = IND_MAP[FILTER.ind] || [];
+    list = list.filter(function (s) {
+      return (s.application || []).some(function (a) { return allowed.indexOf(a) >= 0; });
+    });
+  }
+  if (FILTER.type !== null) list = list.filter(function (s) { return (s.product_type || '') === FILTER.type; });
+  if (FILTER.chem !== null) list = list.filter(function (s) { return (s.chemistry || 'Прочее') === FILTER.chem; });
+  if (FILTER.comp !== null) list = list.filter(function (s) { return (s.component || '—') === FILTER.comp; });
+  return list;
 }

@@ -1,0 +1,11 @@
+{
+  "name": "silande-bot",
+  "version": "0.3.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "audit": "python3 audit_bot.py",
+    "cards": "python3 fix_cards.py",
+    "check": "node --check public/app.js && python3 fix_cards.py && python3 audit_bot.py"
+  }
+}
