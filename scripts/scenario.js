@@ -2,7 +2,7 @@
   const out = [];
   const ok = function (n, c) { out.push((c ? 'PASS  ' : 'FAIL  ') + n); };
   const txt = function () { return document.body.textContent || ''; };
-  const sku2k = function () { return DB.sku.filter(function (s) { return s.component === '2К'; })[0] || DB.sku[0]; };
+  const any2k = function () { return DB.sku.filter(function (s) { return s.component === '2К'; })[0] || DB.sku[0]; };
 
   async function waitDb() {
     const t0 = Date.now();
@@ -10,6 +10,10 @@
       if (Date.now() - t0 > 15000) throw new Error('база не загрузилась за 15 секунд');
       await new Promise(function (r) { setTimeout(r, 100); });
     }
+  }
+
+  async function stats() {
+    return fetch('/api/events/stats').then(function (r) { return r.json(); });
   }
 
   async function run() {
@@ -48,22 +52,21 @@
       ['tape', null, { l: 60, w: 8, roll: 30, temp: 23 }]
     ];
     modes.forEach(function (m) {
-      CALC2 = { mode: m[0], sub: m[1], params: m[2], sku: sku2k().sku, packIdx: 0, coefIdx: 0 };
+      CALC2 = { mode: m[0], sub: m[1], params: m[2], sku: any2k().sku, packIdx: 0, coefIdx: 0 };
       renderCalcMode();
-      const body = txt();
-      ok('режим ' + m[0] + ': экран расчёта', body.toLowerCase().indexOf('результат') >= 0);
+      ok('режим ' + m[0] + ': экран расчёта', txt().toLowerCase().indexOf('результат') >= 0);
     });
 
-    CALC2 = { mode: 'seam', sub: 'rect', params: { w: 20, d: 10, l: 100, temp: 23 }, sku: sku2k().sku, packIdx: 0, coefIdx: 0 };
+    CALC2 = { mode: 'seam', sub: 'rect', params: { w: 20, d: 10, l: 100, temp: 23 }, sku: any2k().sku, packIdx: 0, coefIdx: 0 };
     renderCalcMode();
     ok('2К: компонент A показан', txt().indexOf('Компонент A') >= 0);
 
-    CALC2 = { mode: 'tape', sub: null, params: { l: 60, w: 8, roll: 30, temp: 23 }, sku: sku2k().sku, packIdx: 0, coefIdx: 0 };
+    CALC2 = { mode: 'tape', sub: null, params: { l: 60, w: 8, roll: 30, temp: 23 }, sku: any2k().sku, packIdx: 0, coefIdx: 0 };
     renderCalcMode();
     ok('лента: компонент A не считается', txt().indexOf('Компонент A') < 0);
     ok('лента: рулоны посчитаны', txt().indexOf('Рулонов') >= 0);
 
-    CALC2 = { mode: 'primer', sub: null, params: { s: 20, norm: 150, temp: 23 }, sku: sku2k().sku, packIdx: 0, coefIdx: 0 };
+    CALC2 = { mode: 'primer', sub: null, params: { s: 20, norm: 150, temp: 23 }, sku: any2k().sku, packIdx: 0, coefIdx: 0 };
     renderCalcMode();
     ok('праймер: компонент A не считается', txt().indexOf('Компонент A') < 0);
     ok('праймер: норма расхода показана', txt().indexOf('г/м²') >= 0);
@@ -76,15 +79,44 @@
     }
 
     LAST_COEF = 0;
-    CALC2 = { mode: 'seam', sub: 'rect', params: { w: 20, d: 10, l: 100, temp: 23 }, sku: sku2k().sku, packIdx: 0, coefIdx: 0 };
+    CALC2 = { mode: 'seam', sub: 'rect', params: { w: 20, d: 10, l: 100, temp: 23 }, sku: any2k().sku, packIdx: 0, coefIdx: 0 };
     renderCalcMode();
     CALC2.coefIdx = 2; LAST_COEF = 2;
     renderCalcMode();
-    const coefApplied = txt().indexOf('1.10') >= 0;
-    calcScreen(sku2k().sku);
-    ok('коэффициент применён в расчёте', coefApplied);
+    ok('коэффициент применён в расчёте', txt().indexOf('1.10') >= 0);
+    calcScreen(any2k().sku);
     ok('коэффициент переживает смену режима', LAST_COEF === 2 && CALC2.coefIdx === 2);
     ok('фасовка сбрасывается при смене артикула', CALC2.packIdx === 0);
+
+    await new Promise(function (r) { setTimeout(r, 400); });
+    const s1 = await stats();
+    ok('события: карточка записана', (s1.total && s1.total.card || 0) > 0);
+    ok('события: расчёт записан', (s1.total && s1.total.calc || 0) > 0);
+
+    CALC2 = { mode: 'igu', sub: null, params: { p: 6, w: 10, t: 6, temp: 23 }, sku: any2k().sku, packIdx: 0, coefIdx: 0 };
+    renderCalcMode();
+    await new Promise(function (r) { setTimeout(r, 400); });
+    const s2 = await stats();
+    const uA = (s2.unique && s2.unique.calc) || 0;
+    const tA = (s2.total && s2.total.calc) || 0;
+    CALC2.coefIdx = 1;
+    renderCalcMode();
+    await new Promise(function (r) { setTimeout(r, 400); });
+    const s3 = await stats();
+    const uB = (s3.unique && s3.unique.calc) || 0;
+    const tB = (s3.total && s3.total.calc) || 0;
+    ok('уникальный calc не растёт при пересчёте', uB === uA);
+    ok('общий calc растёт при пересчёте', tB > tA);
+
+    LEAD_TYPE = 'webapp';
+    leadForm({ sku: 'MF2158', question: 'проверка событий' });
+    document.getElementById('lead_name').value = 'Тест Событий';
+    document.getElementById('lead_contact').value = '+79990001122';
+    document.getElementById('lead_consent').checked = true;
+    submitLead();
+    await new Promise(function (r) { setTimeout(r, 1500); });
+    const s4 = await stats();
+    ok('события: заявка записана', (s4.total && s4.total.lead || 0) > 0);
   }
 
   try {
@@ -93,29 +125,12 @@
     out.push('FAIL  исключение: ' + (e && e.message ? e.message : String(e)));
   }
 
-
-  /* события воронки */
-  await new Promise(function (r) { setTimeout(r, 400); });
-  const stats = await fetch('/api/events/stats').then(function (r) { return r.json(); });
-  ok('события: карточка записана', (stats.card || 0) > 0);
-  ok('события: расчёт записан', (stats.calc || 0) > 0);
-
-  LEAD_TYPE = 'webapp';
-  leadForm({ sku: 'MF2158', question: 'проверка событий' });
-  document.getElementById('lead_name').value = 'Тест Событий';
-  document.getElementById('lead_contact').value = '+79990001122';
-  document.getElementById('lead_consent').checked = true;
-  submitLead();
-  await new Promise(function (r) { setTimeout(r, 1500); });
-  const stats2 = await fetch('/api/events/stats').then(function (r) { return r.json(); });
-  ok('события: заявка записана', (stats2.lead || 0) > 0);
-
   const fails = out.filter(function (x) { return x.indexOf('FAIL') === 0; }).length;
   out.push('итог: ' + fails + ' провалов');
   console.log(out.join('\n'));
 
   try {
-    fetch('/api/test-result', {
+    await fetch('/api/test-result', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ pass: fails === 0, lines: out, ts: Date.now() })

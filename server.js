@@ -143,18 +143,28 @@ http.createServer(async (req, res) => {
   }
 
   if (p === '/api/events/stats') {
-    const counts = {};
+    const total = {};
+    const uniq = {};
+    const seen = new Set();
+    let all = 0;
     if (fs.existsSync(EVENTS)) {
-      for (const line of fs.readFileSync(EVENTS, 'utf8').split('\n')) {
+      const rows = fs.readFileSync(EVENTS, 'utf8').split('\n');
+      for (const line of rows) {
         if (line.trim().length === 0) continue;
         try {
           const ev = JSON.parse(line);
-          const key = String(ev.type || 'unknown');
-          counts[key] = (counts[key] || 0) + 1;
+          const type = String(ev.type || 'unknown');
+          total[type] = (total[type] || 0) + 1;
+          all += 1;
+          const key = type + '|' + String(ev.sku || '') + '|' + String(ev.mode || '');
+          if (seen.has(key) === false) {
+            seen.add(key);
+            uniq[type] = (uniq[type] || 0) + 1;
+          }
         } catch (e) {}
       }
     }
-    return json(200, counts);
+    return json(200, { events: all, total: total, unique: uniq, uniquePairs: seen.size });
   }
 
   if (p === '/api/health') {

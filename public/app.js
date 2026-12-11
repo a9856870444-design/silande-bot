@@ -1054,7 +1054,19 @@ function filterList() {
 
 /* загрузка UI-теста при ?test=1 */
 if (window.location.search.indexOf('test=1') >= 0) {
-  fetch('/__test/scenario.js').then(function (r) { return r.text(); }).then(function (code) { eval(code); });
+  fetch('/__test/scenario.js').then(function (r) { return r.text(); }).then(function (code) {
+    try {
+      eval(code);
+    } catch (e) {
+      const msg = 'FAIL загрузка сценария: ' + (e && e.message ? e.message : String(e));
+      fetch('/api/test-result', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ pass: false, lines: [msg], ts: Date.now() })
+      });
+      console.log(msg);
+    }
+  });
 }
 if (window.location.search.indexOf('probe=docs') >= 0) {
   fetch('/__test/probe-docs.js').then(function (r) { return r.text(); }).then(function (code) { eval(code); });
