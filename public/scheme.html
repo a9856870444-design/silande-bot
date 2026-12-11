@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>SILANDE · Полная схема цепочек</title>
+<style>
+@page{size:A4 landscape;margin:12mm}
+:root{--ink:#101215;--ink2:#3D434D;--ink3:#6B7280;--line:#D8DDE4;--blue:#0064A3;--blue2:#004D7F;--paper:#fff;
+--round:"Manrope",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#EEF0F3;color:var(--ink);font:10.5pt/1.5 var(--round)}
+.page{background:var(--paper);max-width:297mm;margin:10px auto;padding:14mm;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+h1{font-size:20pt;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;margin:0 0 2mm}
+h2{font-size:12.5pt;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:7mm 0 3mm;padding-bottom:2mm;border-bottom:2px solid var(--ink)}
+.sub{color:var(--ink3);font-size:9.5pt;margin:0 0 5mm}
+.chain{border:1px solid var(--line);border-radius:3mm;padding:3mm;margin-bottom:4mm}
+.chain h3{margin:0 0 2.5mm;font-size:9.5pt;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.flow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2mm}
+.step{flex:1 1 42mm;min-width:42mm;border:1px solid var(--line);border-radius:2mm;padding:2mm 2.5mm;background:#F8FAFC}
+.step b{display:block;font-size:9pt;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1mm}
+.step span{display:block;font-size:8pt;color:var(--ink3)}
+.step em{display:block;font-size:8pt;color:var(--blue2);font-style:normal;margin-top:1mm}
+.arw{align-self:center;color:var(--ink3);font-size:12pt;padding:0 1mm}
+.back{display:block;margin-top:2mm;font-size:8pt;color:#0E7A4A;letter-spacing:.03em}
+table{width:100%;border-collapse:collapse;font-size:8.5pt}
+th,td{border-bottom:1px solid var(--line);padding:1.6mm 2mm;text-align:left;vertical-align:top}
+th{font-size:7.5pt;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);background:#F6F7F9}
+code{font-family:var(--round);font-weight:700;font-size:8.5pt;color:var(--blue2);background:#EEF5FA;padding:0 1mm;border-radius:1mm}
+.legend{display:flex;gap:5mm;font-size:8pt;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4mm}
+.legend i{display:inline-block;width:3mm;height:3mm;border-radius:1mm;margin-right:1.5mm}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none;max-width:none;padding:0}}
+</style></head><body>
+<div class="page">
+<h1>Полная схема цепочек бота</h1>
+<p class="sub">Все шаги, формы, действия и обратные связи · построено по коду app.js v3 и server.js</p>
+<div class="legend">
+<span><i style="background:#F8FAFC;border:1px solid #D8DDE4"></i>шаг экрана</span>
+<span><i style="background:#0064A3"></i>действие и форма</span>
+<span><i style="background:#0E7A4A"></i>обратная связь</span>
+</div>
+
+<h2>Цепочка A · Вход</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>1. init()</b><span>fetch mf2158_bot.json</span><em>состояние: DB = 43 SKU</em></div>
+<div class="arw">→</div>
+<div class="step"><b>2. handleDeepLink()</b><span>читает ?start= и ?sku=</span><em>norm() сверяет артикул</em></div>
+<div class="arw">→</div>
+<div class="step"><b>3. showCard</b><span>найден — карточка сразу</span></div>
+<div class="arw">→</div>
+<div class="step"><b>4. mainMenu</b><span>не найден — меню</span><em>NAV = []</em></div>
+</div>
+<span class="back">Обратно: из любой точки — кнопка «В меню», сброс CURRENT и NAV</span>
+</div>
+
+<h2>Цепочка B · Поиск по артикулу</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>1. Поле ввода</b><span>артикул, ключ характеристики, вопрос</span></div>
+<div class="arw">→</div>
+<div class="step"><b>2. Подсказки</b><span>до 8 совпадений из SKU, specs, Q&amp;A</span><em>клик = сразу переход</em></div>
+<div class="arw">→</div>
+<div class="step"><b>3. smartSearch()</b><span>5 уровней: точный, вхождение, название, specs, вопрос</span></div>
+<div class="arw">→</div>
+<div class="step"><b>4а. showCard</b><span>нашли — карточка</span><em>logSearch(true)</em></div>
+</div>
+<div class="flow" style="margin-top:2mm">
+<div class="step"><b>4б. notFound()</b><span>экран промаха, запрос сохранён</span><em>logSearch(false)</em></div>
+<div class="arw">→</div>
+<div class="step"><b>5. leadForm(tech)</b><span>форма с подставленным вопросом</span></div>
+<div class="arw">→</div>
+<div class="step"><b>6. submitLead()</b><span>заявка технологу</span></div>
+</div>
+<span class="back">Обратно: «В меню» с экрана промаха, «Отмена» из формы</span>
+</div>
+
+<h2>Цепочка C · Каталог по химии</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>1. categoryScreen()</b><span>химии с количеством SKU</span></div>
+<div class="arw">→</div>
+<div class="step"><b>2. skuList(cat)</b><span>список, pager по 8</span><em>страница в состоянии</em></div>
+<div class="arw">→</div>
+<div class="step"><b>3. showCard(sku)</b><span>карточка продукта</span></div>
+</div>
+<span class="back">Обратно: «К категориям» → categoryScreen, «К списку» из карточки → тот же фильтр, pager назад и далее</span>
+</div>
+
+<h2>Цепочка D · Подбор по параметрам</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>1. paramScreen()</b><span>выбор химии</span></div>
+<div class="arw">→</div>
+<div class="step"><b>2. paramComponent()</b><span>1К / 2К / любая</span><em>фильтр по chem</em></div>
+<div class="arw">→</div>
+<div class="step"><b>3. paramResult()</b><span>список с назначением</span><em>пусто = заявка технологу</em></div>
+<div class="arw">→</div>
+<div class="step"><b>4. showCard(sku)</b><span>переход в продукт</span></div>
+</div>
+<span class="back">Обратно: «Назад» на каждом шаге, «Начать заново» из результата</span>
+</div>
+
+<h2>Цепочка E · Карточка SKU и все её действия</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>1. showCard()</b><span>артикул, название, тип, химия, компонентность, назначение, фасовка</span><em>CURRENT = sku</em></div>
+<div class="arw">→</div>
+<div class="step"><b>2. Панель</b><span>specs по 6 группам, варианты, TDS</span><em>только десктоп</em></div>
+</div>
+<div class="flow" style="margin-top:2mm">
+<div class="step"><b>Заявка</b><span>leadForm с артикулом</span></div>
+<div class="step"><b>Калькулятор</b><span>calcScreen(sku)</span></div>
+<div class="step"><b>Поделиться</b><span>navigator.share, ссылка ?start=</span></div>
+<div class="step"><b>Сравнить</b><span>COMPARE до 3, compareScreen</span></div>
+<div class="step"><b>Технолог</b><span>leadForm(tech)</span></div>
+<div class="step"><b>К списку</b><span>skuList по химии</span></div>
+</div>
+<div class="flow" style="margin-top:2mm">
+<div class="step"><b>Ещё: избранное</b><span>toggleFav, localStorage</span></div>
+<div class="step"><b>Ещё: копировать</b><span>артикул в буфер</span></div>
+<div class="step"><b>Ещё: документы</b><span>docsShow(sku)</span></div>
+<div class="step"><b>Ещё: подбор</b><span>paramScreen</span></div>
+<div class="step"><b>Ещё: образец</b><span>leadForm(price)</span></div>
+</div>
+<span class="back">Обратно: «В меню», breadcrumbs показывают путь Меню / Карточка</span>
+</div>
+
+<h2>Цепочка F · Калькулятор расхода</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>1. calcScreen()</b><span>тип шва</span><em>__calcSku из карточки или null</em></div>
+<div class="arw">→</div>
+<div class="step"><b>2. calcInput()</b><span>форма: ширина, глубина, длина</span><em>только числа больше нуля</em></div>
+<div class="arw">→</div>
+<div class="step"><b>3. calcPick()</b><span>артикул предвыбран или выбор из 43</span></div>
+<div class="arw">→</div>
+<div class="step"><b>4. calcResult()</b><span>объём, плотность, масса, запас 10 %, упаковки</span></div>
+</div>
+<div class="flow" style="margin-top:2mm">
+<div class="step"><b>parseDensity()</b><span>первое число, кг/м³ → г/см³, диапазон 0–5</span></div>
+<div class="step"><b>parsePack()</b><span>кг приоритет, мл и л переводятся в кг</span></div>
+<div class="step"><b>Формулы</b><span>прямоуг (w·d·L)/10⁶, треуг (a²/2·L)/10⁶, круг πd²/4·L, плоский S·t</span></div>
+<div class="step"><b>Заявка</b><span>leadForm(price, calc)</span><em>расчёт вставлен текстом</em></div>
+</div>
+<span class="back">Обратно: «Пересчитать» → calcScreen, «Карточка SKU» → showCard, «В меню»</span>
+</div>
+
+<h2>Цепочка G · Q&amp;A</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>1. qaScreen()</b><span>артикулы, pager по 8</span></div>
+<div class="arw">→</div>
+<div class="step"><b>2. skuQA()</b><span>11 вопросов по SKU</span></div>
+<div class="arw">→</div>
+<div class="step"><b>3. showQA(q, sku)</b><span>вопрос и ответ</span><em>sku передаётся параметром</em></div>
+<div class="arw">→</div>
+<div class="step"><b>4. showCard(sku)</b><span>возврат в продукт</span></div>
+</div>
+<span class="back">Обратно: «Открыть карточку» из ответа, «Открыть карточку» из списка вопросов, «К вопросам»</span>
+</div>
+
+<h2>Цепочка H · Документы</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>1. docsScreen()</b><span>список артикулов, pager</span></div>
+<div class="arw">→</div>
+<div class="step"><b>2. docsShow(sku)</b><span>файлы TDS из variants</span></div>
+<div class="arw">→</div>
+<div class="step"><b>3а. Файл</b><span>открытие docs/&lt;file&gt;</span><em>папка пока пустая</em></div>
+</div>
+<div class="flow" style="margin-top:2mm">
+<div class="step"><b>3б. Запрос</b><span>leadForm(tech, «запрос документов»)</span></div>
+<div class="arw">→</div>
+<div class="step"><b>4. submitLead()</b><span>уведомление ответственному</span></div>
+</div>
+<span class="back">Обратно: «К списку», «В меню»</span>
+</div>
+
+<h2>Цепочка I · О компании</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>1. aboutScreen()</b><span>о бренде: 40 лет, 100+ стандартов</span></div>
+<div class="arw">→</div>
+<div class="step"><b>2. aboutIndustries()</b><span>5 направлений</span></div>
+<div class="arw">→</div>
+<div class="step"><b>3. aboutIndustryDetail()</b><span>подотрасли направления</span></div>
+<div class="arw">→</div>
+<div class="step"><b>4. categoryScreen()</b><span>переход в каталог</span></div>
+</div>
+<div class="flow" style="margin-top:2mm">
+<div class="step"><b>Ветка</b><span>aboutCerts — сертификаты, запрос документов</span></div>
+<div class="step"><b>Ветка</b><span>aboutCases — референсы, заявка по объекту</span></div>
+</div>
+<span class="back">Обратно: «Назад» на каждом уровне до о компании</span>
+</div>
+
+<h2>Цепочка J · Заявка: форма, проверки, отправка</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>1. leadForm()</b><span>поля: имя, контакт, артикул, вопрос, расчёт</span><em>prefill из карточки или калькулятора</em></div>
+<div class="arw">→</div>
+<div class="step"><b>2. Проверки</b><span>имя от 2 знаков, телефон по шаблону, @username по шаблону</span></div>
+<div class="arw">→</div>
+<div class="step"><b>3. Согласие</b><span>чекбокс 152-ФЗ обязателен</span></div>
+<div class="arw">→</div>
+<div class="step"><b>4. Антиспам</b><span>5 минут между заявками</span><em>localStorage</em></div>
+</div>
+<div class="flow" style="margin-top:2mm">
+<div class="step"><b>5. submitLead()</b><span>POST /api/lead, JSON заявки</span><em>client_type: webapp / tech / price</em></div>
+<div class="arw">→</div>
+<div class="step"><b>6а. Успех</b><span>номер заявки, сброс LEAD_TYPE, sendData в Telegram</span></div>
+<div class="arw">→</div>
+<div class="step"><b>6б. Ошибка</b><span>«Повторить» и «В меню»</span></div>
+</div>
+<span class="back">Обратно: «Отмена» → mainMenu, «Повторить» → повторная отправка, «В меню» после успеха</span>
+</div>
+
+<h2>Цепочка K · Сервер</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>1. /api/lead</b><span>читает тело, JSON.parse</span></div>
+<div class="arw">→</div>
+<div class="step"><b>2. Лог</b><span>data/leads.jsonl, дата и время</span></div>
+<div class="arw">→</div>
+<div class="step"><b>3. crm.lead.add</b><span>заголовок, имя, телефон, комментарий, SKU, тип</span></div>
+<div class="arw">→</div>
+<div class="step"><b>4. sendMessage</b><span>уведомление ответственному</span></div>
+<div class="arw">→</div>
+<div class="step"><b>5. Ответ</b><span>{ok, id} — номер или DEMO-код</span></div>
+</div>
+<div class="flow" style="margin-top:2mm">
+<div class="step"><b>/api/search</b><span>запись запроса: текст, найден, SKU</span><em>data/search.jsonl</em></div>
+<div class="step"><b>/api/health</b><span>проверка живости</span></div>
+<div class="step"><b>GET /*</b><span>статика из public/</span></div>
+</div>
+</div>
+
+<h2>Цепочка L · Моё</h2>
+<div class="chain">
+<div class="flow">
+<div class="step"><b>showFav()</b><span>избранное из localStorage</span><em>пусто = подсказка как добавить</em></div>
+<div class="step"><b>compareScreen()</b><span>таблица до 3 SKU: химия, тип, назначение, фасовка, плотность, температура</span></div>
+<div class="step"><b>showHelp()</b><span>поиск, ссылки, разделы</span></div>
+</div>
+<span class="back">Обратно: «В меню» из каждого экрана; «Очистить» в сравнении</span>
+</div>
+
+<h2>Обратная логика · все возвраты</h2>
+<table>
+<thead><tr><th style="width:30%">Откуда</th><th style="width:26%">Кнопка</th><th>Куда</th></tr></thead>
+<tbody>
+<tr><td>showCard</td><td>К списку / В меню</td><td>skuList по химии / mainMenu</td></tr>
+<tr><td>calcResult</td><td>Пересчитать / Карточка SKU</td><td>calcScreen / showCard</td></tr>
+<tr><td>calcInput</td><td>Назад</td><td>calcScreen с тем же артикулом</td></tr>
+<tr><td>showQA</td><td>Открыть карточку / К вопросам</td><td>showCard / skuQA</td></tr>
+<tr><td>skuQA</td><td>К списку SKU</td><td>qaScreen</td></tr>
+<tr><td>skuList</td><td>К категориям</td><td>categoryScreen</td></tr>
+<tr><td>paramComponent, paramResult</td><td>Назад / Начать заново</td><td>шаг назад / paramScreen</td></tr>
+<tr><td>docsShow</td><td>К списку</td><td>docsScreen</td></tr>
+<tr><td>aboutIndustryDetail, aboutCerts, aboutCases</td><td>Назад</td><td>aboutIndustries / aboutScreen</td></tr>
+<tr><td>leadForm</td><td>Отмена</td><td>mainMenu, LEAD_TYPE не меняется</td></tr>
+<tr><td>Экран ошибки заявки</td><td>Повторить</td><td>submitLead заново</td></tr>
+<tr><td>notFound</td><td>В меню</td><td>mainMenu</td></tr>
+</tbody></table>
+
+<h2>Матрица связей · блоки и их рёбра</h2>
+<table>
+<thead><tr><th style="width:22%">Блок</th><th style="width:39%">Исходящие связи</th><th>Входящие связи</th></tr></thead>
+<tbody>
+<tr><td>mainMenu</td><td>12 экранов и форма заявки</td><td>из всех экранов по «В меню»</td></tr>
+<tr><td>smartSearch</td><td>showCard, showQA, notFound, /api/search</td><td>поле ввода, подсказки</td></tr>
+<tr><td>showCard</td><td>calcScreen, leadForm, docsShow, paramScreen, compareScreen, skuList, technologistScreen, sampleScreen</td><td>поиск, каталог, подбор, Q&amp;A, калькулятор, избранное</td></tr>
+<tr><td>calcResult</td><td>leadForm, showCard, calcScreen</td><td>calcPick, карточка</td></tr>
+<tr><td>showQA</td><td>showCard, skuQA</td><td>qaScreen, skuQA, поиск</td></tr>
+<tr><td>docsShow</td><td>файл TDS, leadForm</td><td>docsScreen, карточка</td></tr>
+<tr><td>leadForm и submitLead</td><td>/api/lead, экран успеха или ошибки</td><td>карточка, калькулятор, промах, подбор, документы, технолог, образец, меню</td></tr>
+<tr><td>Сервер</td><td>leads.jsonl, search.jsonl, CRM, Telegram</td><td>/api/lead, /api/search</td></tr>
+</tbody></table>
+
+<h2>Состояние и точки сброса</h2>
+<table>
+<thead><tr><th style="width:26%">Единица состояния</th><th style="width:34%">Где живёт</th><th>Когда сбрасывается</th></tr></thead>
+<tbody>
+<tr><td>DB</td><td>память, 43 SKU</td><td>перезагрузка страницы</td></tr>
+<tr><td>CURRENT</td><td>память</td><td>любой переход через start()</td></tr>
+<tr><td>NAV</td><td>память</td><td>каждый start(name, trail)</td></tr>
+<tr><td>LEAD_TYPE</td><td>память</td><td>после успешной заявки в webapp</td></tr>
+<tr><td>FAV</td><td>localStorage fav</td><td>вручную из карточки</td></tr>
+<tr><td>COMPARE</td><td>память</td><td>кнопка «Очистить» или выход из сессии</td></tr>
+<tr><td>__calcSku</td><td>window</td><td>новый вызов calcScreen</td></tr>
+<tr><td>lastLead</td><td>localStorage</td><td>через 5 минут</td></tr>
+</tbody></table>
+
+<h2>Обрывы цепочек</h2>
+<table>
+<thead><tr><th style="width:30%">Обрыв</th><th style="width:30%">Что ломается</th><th>Чем закрывается</th></tr></thead>
+<tbody>
+<tr><td>Папка docs пуста</td><td>ссылка TDS даёт 404</td><td>положить PDF в docs/</td></tr>
+<tr><td>8 SKU с неполными specs</td><td>фильтры подбора и плотность</td><td>дописать из PDF</td></tr>
+<tr><td>Нет цен и наличия</td><td>ответ снабженцу неполный</td><td>интеграция с прайсом</td></tr>
+<tr><td>Битрикс24 без вебхука</td><td>лид остаётся только в логе</td><td>ключ вебхука</td></tr>
+<tr><td>Нет Telegram-токена</td><td>уведомление ответственному</td><td>токен бота и chat_id</td></tr>
+<tr><td>Подотрасли без SKU</td><td>из направления нет выхода в продукт</td><td>поле industries в базе</td></tr>
+</tbody></table>
+</div>
+</body></html>

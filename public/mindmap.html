@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SILANDE · Mind map бота</title>
+<style>
+:root{--bg:#FFFFFF;--ink:#101215;--ink3:#6B7280;--line:#E4E7EC;--blue:#0064A3;
+--round:"Manrope",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--round);overflow:hidden}
+header{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:16px;padding:0 24px;
+background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue)}
+h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
+.hint{margin-left:auto;font-size:11px;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+svg{display:block;width:100vw;height:100vh;cursor:grab}
+svg.drag{cursor:grabbing}
+text{font-family:var(--round);user-select:none}
+.lbl{font-size:11.5px;font-weight:600;fill:#101215;text-transform:uppercase;letter-spacing:.03em}
+.glbl{font-size:11px;font-weight:800;fill:#FFFFFF;letter-spacing:.1em;text-transform:uppercase}
+.clbl{font-size:13px;font-weight:800;fill:#FFFFFF;letter-spacing:.12em;text-transform:uppercase}
+.legend{position:fixed;left:24px;bottom:20px;display:flex;gap:14px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);background:rgba(255,255,255,.94);padding:10px 14px;border:1px solid var(--line);border-radius:10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+</style></head><body>
+<header>
+<div>
+<div class="eyebrow">SILANDE · mind map</div>
+<h1>Все блоки и связи бота</h1>
+</div>
+<div class="hint">колесо — зум · тянуть — сдвиг · двойной клик — сброс</div>
+</header>
+<svg id="map" viewBox="-1100 -800 2200 1600" preserveAspectRatio="xMidYMid meet"></svg>
+<div class="legend">
+<span><i class="dot" style="background:#0064A3"></i>вход и поиск</span>
+<span><i class="dot" style="background:#0E7A4A"></i>функции</span>
+<span><i class="dot" style="background:#004D7F"></i>карточка и заявка</span>
+<span><i class="dot" style="background:#6B7280"></i>документы и сервис</span>
+<span><i class="dot" style="background:#101215"></i>сервер и данные</span>
+<span><i class="dot" style="background:#B42318"></i>обрывы</span>
+</div>
+<script>
+const GROUPS = [
+ {id:'g_in',   t:'ВХОД',          c:'#0064A3', n:[['init','init() · загрузка базы'],['dl','handleDeepLink()'],['menu','mainMenu()']]},
+ {id:'g_sea',  t:'ПОИСК',         c:'#0064A3', n:[['inp','поле ввода'],['sug','подсказки · 8'],['ss','smartSearch()'],['nf','notFound()']]},
+ {id:'g_cat',  t:'КАТАЛОГ',       c:'#0E7A4A', n:[['cat','categoryScreen()'],['list','skuList() · pager'],['param','paramScreen()'],['pres','paramResult()']]},
+ {id:'g_calc', t:'КАЛЬКУЛЯТОР',   c:'#0E7A4A', n:[['calc1','calcScreen()'],['calc2','calcInput()'],['calc3','calcResult()'],['dens','parseDensity() / parsePack()']]},
+ {id:'g_qa',   t:'Q&A',           c:'#0E7A4A', n:[['qal','qaScreen()'],['qasku','skuQA()'],['qaa','showQA()']]},
+ {id:'g_card', t:'КАРТОЧКА SKU',  c:'#004D7F', n:[['card','showCard()'],['specs','specs · packaging'],['shr','поделиться'],['cmpb','сравнить']]},
+ {id:'g_lead', t:'ЗАЯВКА',        c:'#004D7F', n:[['form','leadForm()'],['val','валидация контакта'],['cons','согласие 152-ФЗ'],['spam','антиспам 5 мин'],['send','submitLead()']]},
+ {id:'g_mine', t:'МОЁ',           c:'#6B7280', n:[['favl','showFav()'],['cmps','compareScreen()'],['help','showHelp()']]},
+ {id:'g_docs', t:'ДОКУМЕНТЫ',     c:'#6B7280', n:[['docs','docsScreen()'],['tds','TDS файл'],['req','запрос документа']]},
+ {id:'g_co',   t:'КОМПАНИЯ',      c:'#6B7280', n:[['about','aboutScreen()'],['ind','aboutIndustries()'],['cert','aboutCerts()'],['case','aboutCases()']]},
+ {id:'g_srv',  t:'СЕРВЕР',        c:'#101215', n:[['health','/api/health'],['apilead','/api/lead'],['apisrch','/api/search'],['static','статика public/']]},
+ {id:'g_data', t:'ДАННЫЕ',        c:'#101215', n:[['json','mf2158_bot.json · 43 SKU'],['leads','data/leads.jsonl'],['srch','data/search.jsonl'],['docsdir','docs/ — пусто']]},
+ {id:'g_gap',  t:'ОБРЫВЫ',        c:'#B42318', n:[['g1','нет TDS файлов'],['g2','8 SKU без specs'],['g3','нет цен и наличия'],['g4','Битрикс24 без вебхука'],['g5','нет аналитики экранов']]}
+];
+
+const LINKS = [
+ ['menu','cat'],['menu','calc1'],['menu','param'],['menu','qal'],['menu','docs'],['menu','about'],['menu','favl'],['menu','cmps'],['menu','form'],
+ ['dl','card'],['inp','sug'],['sug','ss'],['ss','card'],['ss','nf'],['nf','form'],
+ ['cat','list'],['list','card'],['param','pres'],['pres','card'],['pres','form'],
+ ['card','calc1'],['card','form'],['card','docs'],['card','specs'],['card','shr'],['card','cmpb'],
+ ['calc2','calc3'],['calc3','dens'],['calc3','form'],
+ ['qal','qasku'],['qasku','qaa'],['qaa','card'],
+ ['docs','tds'],['req','form'],['tds','docsdir'],
+ ['about','ind'],['about','cert'],['about','case'],['ind','cat'],
+ ['form','val'],['val','cons'],['cons','spam'],['spam','send'],
+ ['send','apilead'],['apilead','leads'],['apisrch','srch'],['ss','apisrch'],
+ ['json','ss'],['static','card'],
+ ['tds','g1'],['specs','g2'],['form','g3'],['apilead','g4'],['send','g5'],
+ ['fav','favl'],['cmpb','cmps']
+];
+
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('map');
+const pos = {};
+
+function mk(t, a) {
+  const e = document.createElementNS(NS, t);
+  for (const k in a) e.setAttribute(k, a[k]);
+  return e;
+}
+
+function edge(x1, y1, x2, y2, color, w, dash) {
+  const mx = (x1 + x2) / 2;
+  const d = 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2;
+  const a = { d: d, fill: 'none', stroke: color, 'stroke-width': w, opacity: '0.45' };
+  if (dash) a['stroke-dasharray'] = dash;
+  return mk('path', a);
+}
+
+function node(x, y, label, fill, w, h, isGroup) {
+  const g = mk('g', {});
+  g.appendChild(mk('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 9, fill: fill, stroke: isGroup ? 'none' : '#D0D5DD', 'stroke-width': 1 }));
+  const t = mk('text', { x: x, y: y + 4, 'text-anchor': 'middle', class: isGroup ? 'glbl' : 'lbl', fill: isGroup ? '#FFFFFF' : '#101215' });
+  t.textContent = label;
+  g.appendChild(t);
+  svg.appendChild(g);
+}
+
+const RING = 640;
+const ARCR = 300;
+
+GROUPS.forEach(function (g, i) {
+  const ang = -Math.PI / 2 + i * (2 * Math.PI / GROUPS.length);
+  const gx = Math.cos(ang) * RING;
+  const gy = Math.sin(ang) * RING * 0.82;
+  g.x = gx; g.y = gy;
+
+  svg.appendChild(edge(0, 0, gx, gy, g.c, 2.4));
+
+  const titleW = 34 + g.t.length * 9;
+  node(gx, gy, g.t, g.c, titleW, 40, true);
+
+  const span = 0.62;
+  g.n.forEach(function (p, j) {
+    const k = g.n.length;
+    const off = k === 1 ? 0 : (j / (k - 1) - 0.5) * span * 2;
+    const a = ang + off;
+    const x = gx + Math.cos(a) * ARCR;
+    const y = gy + Math.sin(a) * ARCR * 0.9;
+    pos[p[0]] = { x: x, y: y, c: g.c };
+    svg.appendChild(edge(gx, gy, x, y, g.c, 1.2));
+    const w = 30 + p[1].length * 6.6;
+    node(x, y, p[1], '#FFFFFF', w, 32, false);
+  });
+});
+
+LINKS.forEach(function (l) {
+  const a = pos[l[0]];
+  const b = pos[l[1]];
+  if (a === undefined || b === undefined) return;
+  const color = (l[1].indexOf('g') === 0) ? '#B42318' : '#9AA1AC';
+  const dash = (l[1].indexOf('g') === 0) ? '5 5' : '';
+  svg.insertBefore(edge(a.x, a.y, b.x, b.y, color, 1.4, dash), svg.firstChild);
+});
+
+const core = mk('g', {});
+core.appendChild(mk('rect', { x: -120, y: -34, width: 240, height: 68, rx: 14, fill: '#101215' }));
+const ct = mk('text', { x: 0, y: 6, 'text-anchor': 'middle', class: 'clbl', fill: '#FFFFFF' });
+ct.textContent = 'SILANDE WEBAPP';
+core.appendChild(ct);
+svg.appendChild(core);
+
+let zoom = 1;
+const base = { x: -1100, y: -800, w: 2200, h: 1600 };
+function apply() {
+  const w = base.w / zoom;
+  const h = base.h / zoom;
+  svg.setAttribute('viewBox', (base.x + (base.w - w) / 2) + ' ' + (base.y + (base.h - h) / 2) + ' ' + w + ' ' + h);
+}
+apply();
+
+svg.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  zoom = zoom * (e.deltaY < 0 ? 1.12 : 0.89);
+  if (zoom < 0.35) zoom = 0.35;
+  if (zoom > 4) zoom = 4;
+  apply();
+}, { passive: false });
+
+let drag = null;
+svg.addEventListener('mousedown', function (e) {
+  drag = { x: e.clientX, y: e.clientY };
+  svg.classList.add('drag');
+});
+window.addEventListener('mouseup', function () { drag = null; svg.classList.remove('drag'); });
+window.addEventListener('mousemove', function (e) {
+  if (drag === null) return;
+  base.x -= (e.clientX - drag.x) * (base.w / zoom) / svg.clientWidth;
+  base.y -= (e.clientY - drag.y) * (base.h / zoom) / svg.clientHeight;
+  drag = { x: e.clientX, y: e.clientY };
+  apply();
+});
+svg.addEventListener('dblclick', function () {
+  zoom = 1;
+  base.x = -1100; base.y = -800;
+  apply();
+});
+</script>
+</body></html>

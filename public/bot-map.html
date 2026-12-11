@@ -1,0 +1,47 @@
+
+<h2>3. Состояние</h2>
+<div class="g g3">
+<div class="card"><h3>В памяти</h3><ul><li><code>DB</code> — каталог 43 SKU</li><li><code>CURRENT</code> — открытый SKU</li><li><code>NAV</code> — стек крошек</li><li><code>LEAD_TYPE</code> — webapp / tech / price</li><li><code>FAV</code>, <code>COMPARE</code></li></ul></div>
+<div class="card"><h3>В браузере</h3><ul><li><code>localStorage.fav</code></li><li><code>lastLead</code> — антиспам 5 мин</li><li><code>demo</code> — обход антиспама</li></ul></div>
+<div class="card"><h3>В окне</h3><ul><li><code>window.__calcSku</code></li><li><code>Telegram.WebApp.sendData</code></li></ul></div>
+</div>
+
+<h2>4. Цепочки</h2>
+
+<div class="card"><h3>Цепочка A · Поиск по артикулу</h3>
+<div class="flow"><span class="node act">mainMenu</span><span class="arrow">→</span><span class="node">поле + подсказки</span><span class="arrow">→</span><span class="node act">smartSearch</span><span class="arrow">→</span><span class="node">logSearch</span><span class="arrow">→</span><span class="node act">showCard</span><span class="arrow">→</span><span class="node">CURRENT=sku</span></div>
+<ul><li>Порядок: точный артикул → вхождение → название → ключ specs → вопрос Q&amp;A → <code>notFound</code></li><li><code>norm()</code>: верхний регистр, кириллица в латиницу, снятие пробелов и дефисов</li></ul></div>
+
+<div class="card"><h3>Цепочка B · Калькулятор</h3>
+<div class="flow"><span class="node act">showCard</span><span class="arrow">→</span><span class="node act">calcScreen</span><span class="arrow">→</span><span class="node">calcInput</span><span class="arrow">→</span><span class="node act">calcPick</span><span class="arrow">→</span><span class="node act">calcResult</span><span class="arrow">→</span><span class="node">parseDensity · parsePack</span><span class="arrow">→</span><span class="node act">leadForm</span></div>
+<ul><li>Объём: прямоуг <code>(w/1000)(d/1000)L</code>, треуг <code>(a/1000)²/2·L</code>, круг <code>π(d/1000)²/4·L</code>, плоский <code>S·t/1000</code></li><li>Масса = объём × плотность, запас 10 %, упаковок = <code>ceil(safe/pack)</code></li><li>Плотность вне 0–5 → подстановка 1,3 с пометкой</li></ul></div>
+
+<div class="card"><h3>Цепочка C · Заявка</h3>
+<div class="flow"><span class="node act">leadForm</span><span class="arrow">→</span><span class="node">имя · контакт · артикул · вопрос · расчёт</span><span class="arrow">→</span><span class="node act">submitLead</span><span class="arrow">→</span><span class="node">валидация</span><span class="arrow">→</span><span class="node">152-ФЗ</span><span class="arrow">→</span><span class="node">антиспам</span><span class="arrow">→</span><span class="node act">POST /api/lead</span></div>
+<ul><li>Сервер: <code>leads.jsonl</code> → <code>sendBitrix</code> → <code>sendTelegram</code> → <code>{ok, id}</code></li><li>Клиент: номер заявки, сброс <code>LEAD_TYPE</code>, <code>sendData</code> в Telegram</li></ul></div>
+
+<div class="card"><h3>Цепочка D · Q&amp;A</h3>
+<div class="flow"><span class="node act">qaScreen</span><span class="arrow">→</span><span class="node">pager 8</span><span class="arrow">→</span><span class="node act">skuQA</span><span class="arrow">→</span><span class="node act">showQA(q, sku)</span><span class="arrow">→</span><span class="node">showCard(sku)</span></div>
+<ul><li>SKU передаётся параметром, возврат в продукт работает</li></ul></div>
+
+<div class="card"><h3>Цепочка E · Промах поиска</h3>
+<div class="flow"><span class="node act">smartSearch</span><span class="arrow">→</span><span class="node act">notFound(q)</span><span class="arrow">→</span><span class="node">logSearch(false)</span><span class="arrow">→</span><span class="node act">leadForm(tech)</span></div>
+<ul><li>Запрос попадает и в заявку, и в <code>search.jsonl</code></li></ul></div>
+
+<h2>5. Сервер</h2>
+<table><thead><tr><th style="width:22%">Маршрут</th><th style="width:34%">Что делает</th><th>Запись</th></tr></thead><tbody>
+<tr><td><code>GET /api/health</code></td><td>проверка живости</td><td>—</td></tr>
+<tr><td><code>POST /api/lead</code></td><td>лог → Битрикс24 → Telegram</td><td><code>data/leads.jsonl</code></td></tr>
+<tr><td><code>POST /api/search</code></td><td>учёт поисковых запросов</td><td><code>data/search.jsonl</code></td></tr>
+<tr><td><code>GET /*</code></td><td>статика из <code>public/</code></td><td>—</td></tr>
+</tbody></table>
+
+<h2>6. Где цепочки рвутся</h2>
+<div class="g g3">
+<div class="card"><h3>Данные</h3><ul><li>папки <code>docs/</code> нет — TDS не открывается</li><li>все 43 артикула с характеристиками</li><li>склейки паспортов разобраны</li></ul></div>
+<div class="card"><h3>Логика</h3><ul><li>подотрасли не связаны с SKU</li><li>праймер числится химией</li><li>цен и наличия нет</li></ul></div>
+<div class="card"><h3>Эксплуатация</h3><ul><li>Битрикс24 ждёт вебхук</li><li>уведомления ждут токен</li><li>аналитики экранов нет</li></ul></div>
+</div>
+
+<div class="note">Сверено с кодом: 16 функций-экранов, 3 эндпоинта, 5 единиц состояния. Карта построена по <b>public/app.js</b> и <b>server.js</b>.</div>
+</main></body></html>

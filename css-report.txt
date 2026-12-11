@@ -1,0 +1,176 @@
+CSS DIAGNOSTIC · public/style.css
+всего правил: 124
+
+### .chat
+  стр.96    .chat                                         display: flex
+  стр.96    .chat                                         flex-direction: column
+  стр.96    .chat                                         gap: 18px
+  стр.96    .chat                                         padding: 22px 20px calc(28px + var(--safe-bottom))
+  стр.106   .chat::-webkit-scrollbar                      width: 10px
+  стр.240   .chat > .btn.cta                              min-height: 56px
+  стр.241   .chat > .btn.cta::before                      display: none
+  стр.433   .chat                                         gap: clamp(12px, 3vw, 18px)
+  стр.433   .chat                                         padding: clamp(14px, 4vw, 22px) clamp(14px, 4vw, 20px) calc(22px + var(--safe-bottom, 0px))
+  ПОБЕДИТЕЛИ:
+    display = none   (строка 241)
+    flex-direction = column   (строка 96)
+    gap = clamp(12px, 3vw, 18px)   (строка 433)
+    padding = clamp(14px, 4vw, 22px) clamp(14px, 4vw, 20px) calc(22px + var(--safe-bottom, 0px))   (строка 433)
+    width = 10px   (строка 106)
+    min-height = 56px   (строка 240)
+
+### .kb
+  стр.182   .kb                                           display: flex
+  стр.182   .kb                                           flex-direction: column
+  стр.182   .kb                                           gap: 8px
+  стр.182   .kb                                           width: 100%
+  стр.183   .kb.grid2                                     display: grid
+  стр.183   .kb.grid2                                     gap: 8px
+  стр.213   .kb.grid2 .btn::before                        display: none
+  стр.288   details.menu-group .kb                        padding: 0 10px 10px
+  стр.418   .kb                                           display: flex
+  стр.418   .kb                                           flex-direction: column
+  стр.418   .kb                                           gap: 10px
+  стр.419   .kb .btn                                      padding: 14px 16px
+  стр.419   .kb .btn                                      margin: 0
+  стр.419   .kb .btn                                      font-size: clamp(12.5px, 3.4vw, 14px)
+  стр.419   .kb .btn                                      min-height: 52px
+  стр.419   .kb .btn                                      width: 100%
+  стр.429   .kb .btn::before                              margin: 0 10px 0 0
+  стр.430   .kb.grid2                                     display: grid
+  стр.430   .kb.grid2                                     gap: 10px
+  стр.431   .kb.grid2 .btn::before                        display: none
+  ПОБЕДИТЕЛИ:
+    display = none   (строка 431)
+    flex-direction = column   (строка 418)
+    gap = 10px   (строка 430)
+    width = 100%   (строка 419)
+    padding = 14px 16px   (строка 419)
+    margin = 0 10px 0 0   (строка 429)
+    font-size = clamp(12.5px, 3.4vw, 14px)   (строка 419)
+    min-height = 52px   (строка 419)
+
+### .btn
+  стр.185   .btn                                          display: flex
+  стр.185   .btn                                          gap: 12px
+  стр.185   .btn                                          padding: 0 16px
+  стр.185   .btn                                          font-size: 14.5px
+  стр.185   .btn                                          min-height: 52px
+  стр.185   .btn                                          width: 100%
+  стр.209   .btn::before                                  font-size: 13px
+  стр.213   .kb.grid2 .btn::before                        display: none
+  стр.226   .btn.back                                     font-size: 11px
+  стр.226   .btn.back                                     min-height: 44px
+  стр.240   .chat > .btn.cta                              min-height: 56px
+  стр.241   .chat > .btn.cta::before                      display: none
+  стр.390   .btn                                          font-size: 13px
+  стр.391   .btn.back                                     font-size: 11px
+  стр.419   .kb .btn                                      padding: 14px 16px
+  стр.419   .kb .btn                                      margin: 0
+  стр.419   .kb .btn                                      font-size: clamp(12.5px, 3.4vw, 14px)
+  стр.419   .kb .btn                                      min-height: 52px
+  стр.419   .kb .btn                                      width: 100%
+  стр.429   .kb .btn::before                              margin: 0 10px 0 0
+  стр.431   .kb.grid2 .btn::before                        display: none
+  ПОБЕДИТЕЛИ:
+    display = none   (строка 431)
+    gap = 12px   (строка 185)
+    padding = 14px 16px   (строка 419)
+    font-size = clamp(12.5px, 3.4vw, 14px)   (строка 419)
+    min-height = 52px   (строка 419)
+    width = 100%   (строка 419)
+    margin = 0 10px 0 0   (строка 429)
+
+### .kb .btn
+  стр.419   .kb .btn                                      padding: 14px 16px
+  стр.419   .kb .btn                                      margin: 0
+  стр.419   .kb .btn                                      font-size: clamp(12.5px, 3.4vw, 14px)
+  стр.419   .kb .btn                                      min-height: 52px
+  стр.419   .kb .btn                                      width: 100%
+  стр.429   .kb .btn::before                              margin: 0 10px 0 0
+  ПОБЕДИТЕЛИ:
+    padding = 14px 16px   (строка 419)
+    margin = 0 10px 0 0   (строка 429)
+    font-size = clamp(12.5px, 3.4vw, 14px)   (строка 419)
+    min-height = 52px   (строка 419)
+    width = 100%   (строка 419)
+
+### .kb.grid2
+  стр.183   .kb.grid2                                     display: grid
+  стр.183   .kb.grid2                                     gap: 8px
+  стр.213   .kb.grid2 .btn::before                        display: none
+  стр.430   .kb.grid2                                     display: grid
+  стр.430   .kb.grid2                                     gap: 10px
+  стр.431   .kb.grid2 .btn::before                        display: none
+  ПОБЕДИТЕЛИ:
+    display = none   (строка 431)
+    gap = 10px   (строка 430)
+
+### .kb.grid2 .btn
+  стр.213   .kb.grid2 .btn::before                        display: none
+  стр.431   .kb.grid2 .btn::before                        display: none
+  ПОБЕДИТЕЛИ:
+    display = none   (строка 431)
+
+### details.menu-group
+  стр.268   details.menu-group > summary.menu-group-titl  display: flex
+  стр.268   details.menu-group > summary.menu-group-titl  padding: 15px 16px
+  стр.268   details.menu-group > summary.menu-group-titl  font-size: 10.5px
+  стр.284   details.menu-group > summary.menu-group-titl  display: none
+  стр.285   details.menu-group > summary.menu-group-titl  font-size: 15px
+  стр.288   details.menu-group .kb                        padding: 0 10px 10px
+  ПОБЕДИТЕЛИ:
+    display = none   (строка 284)
+    padding = 0 10px 10px   (строка 288)
+    font-size = 15px   (строка 285)
+
+### .msg
+  стр.109   .msg                                          font-size: 15px
+  стр.113   .msg.user                                     padding: 6px 12px
+  стр.113   .msg.user                                     font-size: 12px
+  стр.124   .msg .label                                   display: block
+  стр.124   .msg .label                                   margin-bottom: 8px
+  стр.124   .msg .label                                   font-size: 10px
+  стр.415   .msg                                          font-size: 15px
+  стр.437   .msg                                          font-size: clamp(14px, 3.8vw, 15px)
+  ПОБЕДИТЕЛИ:
+    font-size = clamp(14px, 3.8vw, 15px)   (строка 437)
+    padding = 6px 12px   (строка 113)
+    display = block   (строка 124)
+    margin-bottom = 8px   (строка 124)
+
+### .search-input
+  стр.243   .search-input                                 padding: 0 16px
+  стр.243   .search-input                                 font-size: 16px
+  стр.243   .search-input                                 width: 100%
+  стр.258   .search-input::placeholder                    font-size: 14px
+  стр.406   .search-input                                 font-size: 16px
+  ПОБЕДИТЕЛИ:
+    padding = 0 16px   (строка 243)
+    font-size = 16px   (строка 406)
+    width = 100%   (строка 243)
+
+ПОВТОРЫ СЕЛЕКТОРОВ:
+  @media (min-width: 900px) — 4 раз
+  .msg — 3 раз
+  .sku-tag — 3 раз
+  .panel-title — 3 раз
+  @media (prefers-reduced-motion: reduce) — 3 раз
+  @media (max-width: 480px) — 3 раз
+  :root — 2 раз
+  body — 2 раз
+  .chat — 2 раз
+  @keyframes fade — 2 раз
+  .sku-name — 2 раз
+  .spec — 2 раз
+  .suggestion-item — 2 раз
+  .kb — 2 раз
+  .kb.grid2 — 2 раз
+
+ИНЛАЙН-СТИЛИ ИЗ app.js (перебивают css):
+  display=flex — 6 раз
+  display=none — 5 раз
+  flexDirection=column — 5 раз
+  gap=8px — 2 раз
+  display=block — 1 раз
+  gap=10px — 1 раз

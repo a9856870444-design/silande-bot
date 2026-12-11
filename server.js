@@ -6,6 +6,8 @@ const path = require('node:path');
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, 'public');
 const LEADS = path.join(ROOT, 'data', 'leads.jsonl');
+const RETENTION_DAYS = Number(process.env.RETENTION_DAYS || 90);
+const PRIVACY_TOKEN = String(process.env.PRIVACY_ADMIN_TOKEN || '');
 const SEARCH = path.join(ROOT, 'data', 'search.jsonl');
 
 (function loadEnv() {
@@ -56,6 +58,21 @@ async function sendBitrix(lead) {
   } catch (e) { return null; }
 }
 
+
+function purgeOldLeads() {
+  if (fs.existsSync(LEADS) === false) return;
+  const limit = Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000;
+  const rows = fs.readFileSync(LEADS, 'utf8').split('\n').filter(function (x) { return x.trim().length > 0; });
+  const kept = rows.filter(function (x) {
+    try { return new Date(JSON.parse(x).ts).getTime() >= limit; } catch (e) { return false; }
+  });
+  if (kept.length === rows.length) return;
+  fs.writeFileSync(LEADS, kept.join('\n') + (kept.length > 0 ? '\n' : ''), 'utf8');
+  try { fs.chmodSync(LEADS, 0o600); } catch (e) {}
+  console.log('срок хранения: удалено ' + (rows.length - kept.length) + ' записей');
+}
+purgeOldLeads();
+
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   const p = decodeURIComponent(u.pathname);
@@ -68,6 +85,19 @@ http.createServer(async (req, res) => {
     res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET,POST,OPTIONS' });
     res.end();
     return;
+  }
+
+  if (p === '/api/privacy/delete') {
+    const token = String(req.headers['x-admin-token'] || '');
+    if (PRIVACY_TOKEN.length < 8 || token !== PRIVACY_TOKEN) return json(403, { ok: false, error: 'forbidden' });
+    const contact = String(u.searchParams.get('contact') || '').trim();
+    if (contact.length < 3) return json(400, { ok: false, error: 'contact required' });
+    if (fs.existsSync(LEADS) === false) return json(200, { ok: true, removed: 0 });
+    const rows = fs.readFileSync(LEADS, 'utf8').split('\n').filter(function (x) { return x.trim().length > 0; });
+    const kept = rows.filter(function (x) { return x.indexOf(contact) === -1; });
+    fs.writeFileSync(LEADS, kept.join('\n') + (kept.length > 0 ? '\n' : ''), 'utf8');
+    try { fs.chmodSync(LEADS, 0o600); } catch (e) {}
+    return json(200, { ok: true, removed: rows.length - kept.length });
   }
 
   if (p === '/api/health') return json(200, { ok: true });
@@ -90,6 +120,7 @@ http.createServer(async (req, res) => {
     try { lead = JSON.parse(raw.length > 0 ? raw : '{}'); } catch (e) { return json(400, { ok: false, error: 'bad json' }); }
     fs.mkdirSync(path.dirname(LEADS), { recursive: true });
     fs.appendFileSync(LEADS, JSON.stringify(Object.assign({ ts: new Date().toISOString() }, lead)) + '\n');
+    try { fs.chmodSync(LEADS, 0o600); } catch (e) {}
     const id = await sendBitrix(lead);
     await sendTelegram('Заявка' + (id ? ' №' + id : '') + '\n' + (lead.name || '') + ' · ' + (lead.contact || '') + '\nSKU: ' + (lead.sku || '—') + '\nТип: ' + (lead.client_type || '—'));
     const demoId = id ? id : 'DEMO-' + String(Date.now()).slice(-6);

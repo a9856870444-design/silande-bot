@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>SILANDE · Схема цепочек бота</title>
+<style>
+:root{--ink:#101215;--ink2:#3D434D;--ink3:#6B7280;--line:#D8DDE4;--blue:#0064A3;--blue2:#004D7F;--green:#0E7A4A;--paper:#fff;
+--round:"Manrope",ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#EEF0F3;color:var(--ink);font:10.5pt/1.55 var(--round)}
+.wrap{max-width:250mm;margin:0 auto;padding:14mm 12mm 20mm}
+h1{font-size:19pt;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;margin:0 0 2mm}
+.sub{color:var(--ink3);font-size:9.5pt;margin:0 0 6mm}
+h2{font-size:11pt;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:8mm 0 3mm;padding-bottom:2mm;border-bottom:2px solid var(--ink)}
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 6mm;font-size:9.5pt;margin-bottom:6mm}
+.toc a{color:var(--blue2);text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:.8mm}
+.toc a:hover{color:var(--blue)}
+details.chain{border:1px solid var(--line);border-radius:3mm;background:var(--paper);margin-bottom:3mm;overflow:hidden}
+details.chain > summary{cursor:pointer;padding:3mm 3.5mm;display:flex;align-items:center;gap:2.5mm;list-style:none;
+background:#F6F7F9;border-bottom:1px solid var(--line);font-size:10pt;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+details.chain > summary::-webkit-details-marker{display:none}
+details.chain > summary::after{content:"развернуть";margin-left:auto;font-size:8pt;font-weight:600;color:var(--blue);letter-spacing:.06em}
+details.chain[open] > summary::after{content:"свернуть"}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:7mm;height:7mm;border-radius:2mm;background:var(--blue);color:#fff;font-size:9pt;font-weight:800}
+.body{padding:3.5mm}
+.step{border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:2mm;padding:2mm 3mm;background:#fff;display:grid;grid-template-columns:16mm 1fr;gap:3mm}
+.step .code{font-family:var(--round);font-size:8.5pt;font-weight:800;color:var(--blue2);background:#EEF5FA;border-radius:1.5mm;display:flex;align-items:center;justify-content:center;height:7mm}
+.step b{display:block;font-size:9.5pt;text-transform:uppercase;letter-spacing:.02em;margin-bottom:.8mm}
+.io{font-size:8.5pt;color:var(--ink2)}
+.io i{font-style:normal;color:var(--ink3);text-transform:uppercase;font-size:7.5pt;letter-spacing:.08em}
+.cn{display:flex;align-items:center;gap:2mm;padding:1.6mm 0 1.6mm 19mm;font-size:8.5pt;color:var(--blue2);font-weight:700}
+.cn::before{content:"↓";font-size:11pt;color:var(--blue)}
+.cn.back{color:var(--green)}
+.cn.back::before{content:"↑";color:var(--green)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:1.5mm;margin-top:2.5mm}
+.act{border:1px solid var(--line);border-radius:2mm;padding:1.8mm 2.5mm;font-size:8.5pt;background:#F8FAFC}
+.act b{display:block;font-size:9pt;text-transform:uppercase;margin-bottom:.5mm}
+.act span{color:var(--ink3);font-size:8pt}
+table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:0 0 4mm}
+th,td{border-bottom:1px solid var(--line);padding:1.6mm 2mm;text-align:left;vertical-align:top}
+th{font-size:7.5pt;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);background:#F6F7F9}
+.legend{display:flex;gap:6mm;flex-wrap:wrap;font-size:8pt;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5mm}
+.legend b{color:var(--ink);font-weight:800}
+@media print{body{background:#fff}.wrap{padding:0}details.chain{page-break-inside:avoid}.toc{display:none}}
+</style></head><body>
+<div class="wrap">
+<h1>Схема цепочек бота SILANDE</h1>
+<p class="sub">Сценарий работы бота в Telegram: от чата и команды «старт» до заявки, которая возвращается в чат. Блоки пронумерованы, на каждой стрелке подписан параметр передачи.</p>
+<div class="legend">
+<span><b>↓</b> прямой переход</span><span><b>↑</b> возврат</span>
+<span><b>Блок</b> экран или действие</span><span><b>Вход / Выход</b> параметры блока</span>
+</div>
+<div class="toc">
+<a href="#c1">1 · Вход в Telegram и запуск</a>
+<a href="#c2">2 · Поиск по артикулу</a>
+<a href="#c3">3 · Каталог по химии</a>
+<a href="#c4">4 · Подбор по параметрам</a>
+<a href="#c5">5 · Карточка продукта</a>
+<a href="#c6">6 · Калькулятор расхода</a>
+<a href="#c7">7 · Вопросы и ответы</a>
+<a href="#c8">8 · Документы</a>
+<a href="#c9">9 · О компании</a>
+<a href="#c10">10 · Заявка и сервер</a>
+<a href="#c11">11 · Избранное и сравнение</a>
+<a href="#c12">12 · Возвраты и сбросы</a>
+<a href="#t1">Приложение · все блоки</a>
+<a href="#t2">Приложение · матрица связей</a>
+</div>
+
+<details class="chain" id="c1" open><summary><span class="num">1</span>Вход в Telegram и запуск приложения</summary><div class="body">
+<div class="step"><div class="code">Б1</div><div><b>Чат с ботом в Telegram</b><div class="io"><i>вход:</i> пользователь открывает бота по ссылке или из поиска · <i>выход:</i> команда или нажатие кнопки</div></div></div>
+<div class="cn">пользователь нажимает «Старт» либо пишет команду</div>
+<div class="step"><div class="code">Б2</div><div><b>Команда бота и меню</b><div class="io"><i>вход:</i> старт, помощь, меню · <i>выход:</i> приветствие, клавиатура, кнопка приложения, список команд в описании бота</div></div></div>
+<div class="cn">нажата кнопка «Открыть приложение»</div>
+<div class="step"><div class="code">Б2.1</div><div><b>Меню-кнопка приложения</b><div class="io"><i>вход:</i> нажатие кнопки · <i>выход:</i> запуск приложения внутри мессенджера с данными пользователя</div></div></div>
+<div class="cn">приложение открыто, либо пользователь пришёл по ссылке с артикулом</div>
+<div class="step"><div class="code">Б2.2</div><div><b>Открытие по ссылке с артикулом</b><div class="io"><i>вход:</i> параметр ссылки вида «старт» с артикулом, например с QR на банке · <i>выход:</i> артикул или пусто</div></div></div>
+<div class="cn">артикул найден — сразу карточка</div>
+<div class="step"><div class="code">Б3</div><div><b>Карточка продукта</b><div class="io"><i>вход:</i> артикул · <i>выход:</i> характеристики, фасовки, документы</div></div></div>
+<div class="cn back">артикула нет — главное меню приложения</div>
+<div class="step"><div class="code">Б4</div><div><b>Главное меню приложения</b><div class="io"><i>вход:</i> база, избранное, сравнение · <i>выход:</i> выбранная ветка</div></div></div>
+<div class="cn back">итог работы приложения — возврат данных в чат</div>
+<div class="step"><div class="code">Б32</div><div><b>Передача заявки в чат бота</b><div class="io"><i>вход:</i> заполненная заявка · <i>выход:</i> сообщение в чате с номером заявки</div></div></div>
+</div></details>
+
+<details class="chain" id="c2" open><summary><span class="num">2</span>Поиск по артикулу</summary><div class="body">
+<div class="step"><div class="code">Б5</div><div><b>Поле ввода</b><div class="io"><i>вход:</i> текст пользователя · <i>выход:</i> поисковый запрос</div></div></div>
+<div class="cn">запрос передан в подсказки</div>
+<div class="step"><div class="code">Б6</div><div><b>Подсказки</b><div class="io"><i>вход:</i> запрос · <i>выход:</i> до 8 совпадений: артикул или вопрос</div></div></div>
+<div class="cn">выбран артикул — сразу в карточку · выбран вопрос — сразу в ответ</div>
+<div class="step"><div class="code">Б7</div><div><b>Умный поиск</b><div class="io"><i>вход:</i> запрос · <i>выход:</i> артикул или признак промаха</div></div></div>
+<div class="cn">порядок проверки: точный артикул, вхождение, название, характеристика, вопрос</div>
+<div class="step"><div class="code">Б8</div><div><b>Ничего не найдено</b><div class="io"><i>вход:</i> запрос · <i>выход:</i> запрос уходит в форму заявки и в журнал</div></div></div>
+<div class="cn">запрос перенесён в поле вопроса</div>
+<div class="step"><div class="code">Б9</div><div><b>Форма заявки технологу</b><div class="io"><i>вход:</i> запрос, тип заявки · <i>выход:</i> заполненные поля</div></div></div>
+<div class="cn back">возврат в главное меню с экрана промаха</div>
+<div class="step"><div class="code">Б4</div><div><b>Главное меню</b><div class="io"><i>выход:</i> выбранная ветка</div></div></div>
+</div></details>
+
+<details class="chain" id="c3"><summary><span class="num">3</span>Каталог по химии</summary><div class="body">
+<div class="step"><div class="code">Б10</div><div><b>Каталог по химии</b><div class="io"><i>вход:</i> перечень химий из базы · <i>выход:</i> выбранная химия</div></div></div>
+<div class="cn">химия передана в список</div>
+<div class="step"><div class="code">Б11</div><div><b>Список артикулов</b><div class="io"><i>вход:</i> химия, номер страницы · <i>выход:</i> артикул</div></div></div>
+<div class="cn">артикул передан в карточку</div>
+<div class="step"><div class="code">Б3</div><div><b>Карточка продукта</b><div class="io"><i>вход:</i> артикул</div></div></div>
+<div class="cn back">возврат к категориям</div>
+<div class="step"><div class="code">Б10</div><div><b>Каталог по химии</b><div class="io"><i>вход:</i> перечень химий</div></div></div>
+</div></details>
+
+<details class="chain" id="c4"><summary><span class="num">4</span>Подбор по параметрам</summary><div class="body">
+<div class="step"><div class="code">Б12</div><div><b>Шаг 1 · химия</b><div class="io"><i>вход:</i> перечень химий · <i>выход:</i> химия</div></div></div>
+<div class="cn">химия</div>
+<div class="step"><div class="code">Б13</div><div><b>Шаг 2 · компонентность</b><div class="io"><i>вход:</i> химия · <i>выход:</i> однокомпонентный или двухкомпонентный</div></div></div>
+<div class="cn">компонентность</div>
+<div class="step"><div class="code">Б14</div><div><b>Результат подбора</b><div class="io"><i>вход:</i> химия, компонентность · <i>выход:</i> список артикулов или пусто</div></div></div>
+<div class="cn">артикул выбран</div>
+<div class="step"><div class="code">Б3</div><div><b>Карточка продукта</b><div class="io"><i>вход:</i> артикул</div></div></div>
+<div class="cn back">результат пуст — заявка технологу</div>
+<div class="step"><div class="code">Б9</div><div><b>Форма заявки</b><div class="io"><i>вход:</i> химия и компонентность в вопросе</div></div></div>
+</div></details>
+
+<details class="chain" id="c5"><summary><span class="num">5</span>Карточка продукта и все действия</summary><div class="body">
+<div class="step"><div class="code">Б3</div><div><b>Карточка продукта</b><div class="io"><i>вход:</i> артикул · <i>выход:</i> артикул, название, тип, химия, компонентность, назначение, фасовка</div></div></div>
+<div class="cn">из карточки доступны девять действий</div>
+<div class="acts">
+<div class="act"><b>Оставить заявку</b><span>передаёт артикул и название</span></div>
+<div class="act"><b>Калькулятор</b><span>передаёт артикул</span></div>
+<div class="act"><b>Поделиться</b><span>формирует ссылку с артикулом</span></div>
+<div class="act"><b>Сравнить</b><span>добавляет до трёх артикулов</span></div>
+<div class="act"><b>Технолог</b><span>тип заявки: технолог</span></div>
+<div class="act"><b>К списку</b><span>возврат к химии артикула</span></div>
+<div class="act"><b>В избранное</b><span>сохраняет артикул в браузере</span></div>
+<div class="act"><b>Копировать</b><span>артикул в буфер обмена</span></div>
+<div class="act"><b>Документы</b><span>передаёт артикул</span></div>
+</div>
+<div class="cn back">из любого действия — возврат в карточку или меню</div>
+</div></details>
+
+<details class="chain" id="c6"><summary><span class="num">6</span>Калькулятор расхода</summary><div class="body">
+<div class="step"><div class="code">Б15</div><div><b>Шаг 1 · тип шва</b><div class="io"><i>вход:</i> артикул или пусто · <i>выход:</i> прямоугольный, треугольный, круглый, плоский</div></div></div>
+<div class="cn">тип шва</div>
+<div class="step"><div class="code">Б16</div><div><b>Шаг 2 · размеры</b><div class="io"><i>вход:</i> тип шва · <i>выход:</i> ширина, глубина, длина или площадь и толщина</div></div></div>
+<div class="cn">размеры, проверка на положительные числа</div>
+<div class="step"><div class="code">Б17</div><div><b>Шаг 3 · продукт</b><div class="io"><i>вход:</i> размеры · <i>выход:</i> выбранный артикул или подстановка из карточки</div></div></div>
+<div class="cn">размеры и артикул</div>
+<div class="step"><div class="code">Б18</div><div><b>Результат расчёта</b><div class="io"><i>вход:</i> размеры, артикул · <i>выход:</i> объём, масса, запас 10 процентов, число упаковок, текст расчёта</div></div></div>
+<div class="cn back">плотность и фасовка берутся из характеристик и возвращаются в расчёт</div>
+<div class="step"><div class="code">Б19</div><div><b>Плотность и фасовка</b><div class="io"><i>вход:</i> характеристики и фасовки · <i>выход:</i> плотность, кг на упаковку</div></div></div>
+<div class="cn">расчёт перенесён в форму заявки</div>
+<div class="step"><div class="code">Б20</div><div><b>Форма заявки снабженцу</b><div class="io"><i>вход:</i> артикул и текст расчёта · <i>выход:</i> заполненные поля</div></div></div>
+</div></details>
+
+<details class="chain" id="c7"><summary><span class="num">7</span>Вопросы и ответы</summary><div class="body">
+<div class="step"><div class="code">Б21</div><div><b>Список артикулов</b><div class="io"><i>вход:</i> номер страницы · <i>выход:</i> артикул</div></div></div>
+<div class="cn">артикул</div>
+<div class="step"><div class="code">Б22</div><div><b>Вопросы по артикулу</b><div class="io"><i>вход:</i> артикул · <i>выход:</i> выбранный вопрос, по 11 на артикул</div></div></div>
+<div class="cn">вопрос и артикул</div>
+<div class="step"><div class="code">Б23</div><div><b>Ответ на вопрос</b><div class="io"><i>вход:</i> вопрос и артикул · <i>выход:</i> текст ответа</div></div></div>
+<div class="cn back">возврат в карточку продукта с сохранением артикула</div>
+<div class="step"><div class="code">Б3</div><div><b>Карточка продукта</b><div class="io"><i>вход:</i> артикул</div></div></div>
+</div></details>
+
+<details class="chain" id="c8"><summary><span class="num">8</span>Документы</summary><div class="body">
+<div class="step"><div class="code">Б24</div><div><b>Список артикулов</b><div class="io"><i>вход:</i> номер страницы · <i>выход:</i> артикул</div></div></div>
+<div class="cn">артикул</div>
+<div class="step"><div class="code">Б25</div><div><b>Документы по артикулу</b><div class="io"><i>вход:</i> артикул · <i>выход:</i> файлы паспорта или запрос документа</div></div></div>
+<div class="cn">файла нет — заявка на получение</div>
+<div class="step"><div class="code">Б9</div><div><b>Форма заявки технологу</b><div class="io"><i>вход:</i> артикул и текст запроса</div></div></div>
+<div class="cn back">возврат к списку артикулов</div>
+<div class="step"><div class="code">Б24</div><div><b>Список артикулов</b><div class="io"><i>вход:</i> номер страницы</div></div></div>
+</div></details>
+
+<details class="chain" id="c9"><summary><span class="num">9</span>О компании</summary><div class="body">
+<div class="step"><div class="code">Б26</div><div><b>О компании</b><div class="io"><i>вход:</i> раздел · <i>выход:</i> направления, сертификаты, референсы</div></div></div>
+<div class="cn">направление применения</div>
+<div class="step"><div class="code">Б27</div><div><b>Направления применения</b><div class="io"><i>вход:</i> направление · <i>выход:</i> перечень подотраслей</div></div></div>
+<div class="cn">переход в каталог</div>
+<div class="step"><div class="code">Б10</div><div><b>Каталог по химии</b><div class="io"><i>вход:</i> перечень химий</div></div></div>
+<div class="cn back">ветка сертификатов — заявка на документы</div>
+<div class="step"><div class="code">Б9</div><div><b>Форма заявки</b><div class="io"><i>вход:</i> запрос сертификатов</div></div></div>
+<div class="cn back">ветка референсов — заявка по объекту</div>
+<div class="step"><div class="code">Б9</div><div><b>Форма заявки</b><div class="io"><i>вход:</i> запрос по объекту</div></div></div>
+</div></details>
+
+<details class="chain" id="c10" open><summary><span class="num">10</span>Заявка и сервер</summary><div class="body">
+<div class="step"><div class="code">Б28</div><div><b>Форма заявки</b><div class="io"><i>вход:</i> артикул, вопрос, расчёт, тип · <i>выход:</i> имя, контакт, артикул, вопрос, расчёт</div></div></div>
+<div class="cn">поля формы</div>
+<div class="step"><div class="code">Б29</div><div><b>Проверки</b><div class="io"><i>вход:</i> поля · <i>выход:</i> проверены контакт, согласие на обработку данных, интервал пять минут</div></div></div>
+<div class="cn">данные заявки</div>
+<div class="step"><div class="code">Б30</div><div><b>Отправка заявки</b><div class="io"><i>вход:</i> данные заявки · <i>выход:</i> запрос на сервер</div></div></div>
+<div class="cn">заявка в формате обмена</div>
+<div class="step"><div class="code">Б31</div><div><b>Сервер</b><div class="io"><i>вход:</i> заявка · <i>выход:</i> запись в журнал, лид в системе учёта, уведомление ответственному</div></div></div>
+<div class="cn">номер заявки</div>
+<div class="step"><div class="code">Б32</div><div><b>Заявка принята</b><div class="io"><i>вход:</i> номер · <i>выход:</i> сброс типа заявки, передача в мессенджер</div></div></div>
+<div class="cn back">сбой сети — повтор</div>
+<div class="step"><div class="code">Б33</div><div><b>Ошибка отправки</b><div class="io"><i>вход:</i> сбой · <i>выход:</i> повторная отправка или выход в меню</div></div></div>
+</div></details>
+
+<details class="chain" id="c11"><summary><span class="num">11</span>Избранное и сравнение</summary><div class="body">
+<div class="step"><div class="code">Б34</div><div><b>Избранное</b><div class="io"><i>вход:</i> сохранённые артикулы · <i>выход:</i> список артикулов</div></div></div>
+<div class="cn">выбранный артикул</div>
+<div class="step"><div class="code">Б3</div><div><b>Карточка продукта</b><div class="io"><i>вход:</i> артикул</div></div></div>
+<div class="cn">сравнение до трёх артикулов</div>
+<div class="step"><div class="code">Б35</div><div><b>Сравнение</b><div class="io"><i>вход:</i> до трёх артикулов · <i>выход:</i> таблица: химия, компонентность, тип, назначение, фасовка, плотность, температура</div></div></div>
+<div class="cn">справка по разделам и ссылкам</div>
+<div class="step"><div class="code">Б36</div><div><b>Помощь</b><div class="io"><i>вход:</i> раздел · <i>выход:</i> подсказка по поиску и разделам</div></div></div>
+</div></details>
+
+<details class="chain" id="c12" open><summary><span class="num">12</span>Возвраты и сбросы</summary><div class="body">
+<table>
+<thead><tr><th style="width:34%">Откуда</th><th style="width:26%">Действие</th><th>Куда и что сбрасывается</th></tr></thead>
+<tbody>
+<tr><td>Карточка продукта</td><td>К списку</td><td>список артикулов по химии, текущий артикул сохраняется в пути</td></tr>
+<tr><td>Результат расчёта</td><td>Пересчитать</td><td>шаг выбора типа шва, размеры сбрасываются</td></tr>
+<tr><td>Шаг размеров</td><td>Назад</td><td>выбор типа шва, артикул сохраняется</td></tr>
+<tr><td>Ответ на вопрос</td><td>Открыть карточку</td><td>карточка того же артикула</td></tr>
+<tr><td>Вопросы по артикулу</td><td>К списку</td><td>список артикулов, страница в начале</td></tr>
+<tr><td>Список артикулов</td><td>К категориям</td><td>каталог по химии</td></tr>
+<tr><td>Подбор, шаги 2 и 3</td><td>Назад, Начать заново</td><td>предыдущий шаг или первый шаг подбора</td></tr>
+<tr><td>Документы по артикулу</td><td>К списку</td><td>список артикулов документов</td></tr>
+<tr><td>Отрасли, сертификаты, референсы</td><td>Назад</td><td>о компании</td></tr>
+<tr><td>Форма заявки</td><td>Отмена</td><td>главное меню, тип заявки не меняется</td></tr>
+<tr><td>Ошибка отправки</td><td>Повторить</td><td>повторная отправка тех же данных</td></tr>
+<tr><td>Любой экран</td><td>В меню</td><td>главное меню, путь и текущий артикул сбрасываются</td></tr>
+</tbody></table>
+</div></details>
+
+<h2 id="t1">Приложение 1 · Все блоки схемы</h2>
+<table>
+<thead><tr><th style="width:9%">Код</th><th style="width:30%">Блок</th><th style="width:30%">Вход</th><th>Выход</th></tr></thead>
+<tbody>
+<tr><td>Б1</td><td>Чат с ботом в Telegram</td><td>открытие бота, команда</td><td>команда или нажатие кнопки</td></tr>
+<tr><td>Б2</td><td>Команда бота и меню</td><td>старт, помощь, меню</td><td>приветствие, клавиатура, кнопка приложения</td></tr>
+<tr><td>Б2.1</td><td>Меню-кнопка приложения</td><td>нажатие кнопки</td><td>запуск приложения с данными пользователя</td></tr>
+<tr><td>Б2.2</td><td>Открытие по ссылке</td><td>параметр ссылки с артикулом</td><td>артикул или пусто</td></tr>
+<tr><td>Б3</td><td>Карточка продукта</td><td>артикул</td><td>характеристики, фасовки, документы</td></tr>
+<tr><td>Б4</td><td>Главное меню</td><td>база, избранное, сравнение</td><td>выбранная ветка</td></tr>
+<tr><td>Б5</td><td>Поле ввода</td><td>текст</td><td>поисковый запрос</td></tr>
+<tr><td>Б6</td><td>Подсказки</td><td>запрос</td><td>совпадения: артикул или вопрос</td></tr>
+<tr><td>Б7</td><td>Умный поиск</td><td>запрос</td><td>артикул или признак промаха</td></tr>
+<tr><td>Б8</td><td>Ничего не найдено</td><td>запрос</td><td>запрос в форму и в журнал</td></tr>
+<tr><td>Б9</td><td>Форма заявки</td><td>артикул, вопрос, расчёт, тип</td><td>поля формы</td></tr>
+<tr><td>Б10</td><td>Каталог по химии</td><td>перечень химий</td><td>химия</td></tr>
+<tr><td>Б11</td><td>Список артикулов</td><td>химия, страница</td><td>артикул</td></tr>
+<tr><td>Б12</td><td>Подбор: химия</td><td>перечень химий</td><td>химия</td></tr>
+<tr><td>Б13</td><td>Подбор: компонентность</td><td>химия</td><td>компонентность</td></tr>
+<tr><td>Б14</td><td>Результат подбора</td><td>химия, компонентность</td><td>список артикулов или пусто</td></tr>
+<tr><td>Б15</td><td>Калькулятор: тип шва</td><td>артикул или пусто</td><td>тип шва</td></tr>
+<tr><td>Б16</td><td>Калькулятор: размеры</td><td>тип шва</td><td>размеры</td></tr>
+<tr><td>Б17</td><td>Калькулятор: продукт</td><td>размеры</td><td>артикул</td></tr>
+<tr><td>Б18</td><td>Результат расчёта</td><td>размеры, артикул</td><td>объём, масса, упаковки, текст</td></tr>
+<tr><td>Б19</td><td>Плотность и фасовка</td><td>характеристики</td><td>плотность, кг на упаковку</td></tr>
+<tr><td>Б20</td><td>Заявка снабженцу</td><td>артикул, расчёт</td><td>поля формы</td></tr>
+<tr><td>Б21</td><td>Вопросы: список</td><td>страница</td><td>артикул</td></tr>
+<tr><td>Б22</td><td>Вопросы по артикулу</td><td>артикул</td><td>вопрос</td></tr>
+<tr><td>Б23</td><td>Ответ на вопрос</td><td>вопрос, артикул</td><td>текст ответа</td></tr>
+<tr><td>Б24</td><td>Документы: список</td><td>страница</td><td>артикул</td></tr>
+<tr><td>Б25</td><td>Документы по артикулу</td><td>артикул</td><td>файлы или запрос</td></tr>
+<tr><td>Б26</td><td>О компании</td><td>раздел</td><td>разделы компании</td></tr>
+<tr><td>Б27</td><td>Направления применения</td><td>направление</td><td>подотрасли</td></tr>
+<tr><td>Б28</td><td>Форма заявки</td><td>артикул, вопрос, расчёт, тип</td><td>поля формы</td></tr>
+<tr><td>Б29</td><td>Проверки и согласие</td><td>поля формы</td><td>данные заявки</td></tr>
+<tr><td>Б30</td><td>Отправка заявки</td><td>данные заявки</td><td>запрос на сервер</td></tr>
+<tr><td>Б31</td><td>Сервер</td><td>заявка</td><td>журнал, лид, уведомление</td></tr>
+<tr><td>Б32</td><td>Заявка принята</td><td>номер</td><td>сброс типа, передача в мессенджер</td></tr>
+<tr><td>Б33</td><td>Ошибка отправки</td><td>сбой</td><td>повтор или меню</td></tr>
+<tr><td>Б34</td><td>Избранное</td><td>сохранённые артикулы</td><td>список артикулов</td></tr>
+<tr><td>Б35</td><td>Сравнение</td><td>до трёх артикулов</td><td>таблица характеристик</td></tr>
+<tr><td>Б36</td><td>Помощь</td><td>раздел</td><td>подсказка</td></tr>
+</tbody></table>
+
+<h2 id="t2">Приложение 2 · Матрица связей</h2>
+<table>
+<thead><tr><th style="width:24%">Блок</th><th style="width:38%">Исходящие связи</th><th>Входящие связи</th></tr></thead>
+<tbody>
+<tr><td>Б4 Главное меню</td><td>12 веток: поиск, каталог, подбор, калькулятор, вопросы, документы, компания, избранное, сравнение, помощь, форма, ссылка</td><td>из любого экрана по кнопке в меню</td></tr>
+<tr><td>Б3 Карточка</td><td>9 действий: заявка, калькулятор, поделиться, сравнить, технолог, к списку, избранное, копировать, документы</td><td>поиск, каталог, подбор, вопросы, избранное, ссылка</td></tr>
+<tr><td>Б18 Результат расчёта</td><td>заявка, карточка, пересчёт</td><td>выбор типа шва, карточка</td></tr>
+<tr><td>Б23 Ответ на вопрос</td><td>карточка, список вопросов</td><td>вопросы по артикулу, поиск</td></tr>
+<tr><td>Б28 Форма заявки</td><td>проверки, отправка</td><td>карточка, калькулятор, промах, подбор, документы, технолог, образец, меню</td></tr>
+<tr><td>Б31 Сервер</td><td>журнал заявок, журнал запросов, система учёта, мессенджер</td><td>отправка заявки, учёт поиска</td></tr>
+</tbody></table>
+</div>
+</body></html>
