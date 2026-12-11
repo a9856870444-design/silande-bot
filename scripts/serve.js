@@ -2,7 +2,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 
 const log = '/tmp/silande-server.log';
-const out = fs.openSync(log, 'a');
+const out = fs.openSync(log, 'w');
 const child = spawn('node', ['server.js'], { detached: true, stdio: ['ignore', out, out] });
 child.unref();
 

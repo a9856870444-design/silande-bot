@@ -127,7 +127,19 @@ http.createServer(async (req, res) => {
     return json(200, { publicUrl: String(process.env.PUBLIC_URL || '') });
   }
 
-  if (p === '/api/health') return json(200, { ok: true });
+  if (p === '/api/health') {
+    return json(200, {
+      ok: true,
+      keys: {
+        botToken: String(process.env.BOT_TOKEN || '').length > 20,
+        adminChat: String(process.env.ADMIN_CHAT_ID || '').length > 0,
+        bitrix: String(process.env.BITRIX24_WEBHOOK || '').length > 10,
+        publicUrl: String(process.env.PUBLIC_URL || '').length > 0,
+        privacyToken: String(process.env.PRIVACY_ADMIN_TOKEN || '').length > 0
+      },
+      retentionDays: Number(process.env.RETENTION_DAYS || 90)
+    });
+  }
 
   if (p === '/api/search' && req.method === 'POST') {
     let body = '';
@@ -152,6 +164,16 @@ http.createServer(async (req, res) => {
     await sendTelegram('Заявка' + (id ? ' №' + id : '') + '\n' + (lead.name || '') + ' · ' + (lead.contact || '') + '\nSKU: ' + (lead.sku || '—') + '\nТип: ' + (lead.client_type || '—'));
     const demoId = id ? id : 'DEMO-' + String(Date.now()).slice(-6);
     return json(200, { ok: true, id: demoId });
+  }
+
+  if (p.indexOf('/docs/') === 0) {
+    const name = path.basename(p.slice(6));
+    const f = path.join(ROOT, 'docs', name);
+    if (fs.existsSync(f) === false) return json(404, { ok: false, error: 'file not found' });
+    const ext = path.extname(f).toLowerCase();
+    res.writeHead(200, { 'content-type': ext === '.pdf' ? 'application/pdf' : 'application/octet-stream', 'cache-control': 'public, max-age=3600' });
+    res.end(fs.readFileSync(f));
+    return;
   }
 
   const rel = p === '/' ? '/index.html' : p;

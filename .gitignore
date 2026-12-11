@@ -3,3 +3,5 @@ node_modules/
 data/*.jsonl
 .DS_Store
 app.diff
+data/ui-test.json
+css-report.txt
