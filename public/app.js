@@ -322,18 +322,6 @@ function categoryScreen() {
   addKB(btns, true);
 }
 
-function skuList(cat, page) {
-  start(cat, ['Меню', 'Каталог', cat]);
-  const items = DB.sku.filter(function (s) { return (s.chemistry || 'Прочее') === cat; });
-  addMsg(crumbs());
-  pager(items.map(function (s) {
-    return { title: s.sku + (s.name && s.name !== s.sku ? ' — ' + s.name : ''), action: function () { showCard(s); } };
-  }), page || 0, function (p) { skuList(cat, p); }, cat + ' / ' + items.length + ' SKU');
-  addKB([{ text: 'К категориям', action: categoryScreen, cls: 'back' }, { text: 'В меню', action: mainMenu, cls: 'back' }]);
-}
-
-
-
 
 function parseDensity(sku) {
   const entry = Object.entries(sku.specs || {}).filter(function (p) { return /плотност/i.test(p[0]); })[0];
@@ -880,31 +868,7 @@ function filterCrumbs() {
 
 
 
-function filterResult(page) {
-  start('', filterCrumbs());
-  var list = filterList();
-  addMsg(crumbs() + '<span class="label">Подбор · результат</span>Найдено ' + list.length + ' артикулов');
-  if (list.length === 0) {
-    addKB([
-      { text: 'Заявка технологу', action: function () { LEAD_TYPE = 'tech'; leadForm({ question: 'Подбор без результата: ' + filterCrumbs().join(' / ') }); }, cls: 'cta' },
-      { text: 'Сбросить подбор', action: paramScreen, cls: 'back' },
-      { text: 'В меню', action: mainMenu, cls: 'back' }
-    ]);
-    return;
-  }
-  pager(list.map(function (s) {
-    return { title: s.sku + (s.purpose ? ' — ' + s.purpose : ''), action: function () { showCard(s); } };
-  }), page || 0, function (p) { filterResult(p); }, 'Результат подбора');
-  addKB([
-    { text: 'Рассчитать для этого артикула', action: function () { calcScreen(list[0].sku); }, cls: 'cta' },
-    { text: 'Изменить тип', action: filterType, cls: 'back' },
-    { text: 'Изменить основу', action: filterChem, cls: 'back' },
-    { text: 'Сбросить подбор', action: paramScreen, cls: 'back' },
-    { text: 'В меню', action: mainMenu, cls: 'back' }
-  ]);
-}
 
-/* ===== v20: шаги пропускаются, если выбора нет ===== */
 function uniqValues(list, fn) {
   var out = [];
   list.forEach(function (s) {
@@ -964,6 +928,68 @@ function paramScreen() {
   btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
   addKB(btns);
 }
+
+function resultSearchBar(container, all, onPick) {
+  var input = document.createElement('input');
+  input.className = 'search-input';
+  input.placeholder = 'Поиск по артикулу внутри результата';
+  container.appendChild(input);
+  var list = document.createElement('div');
+  list.className = 'kb';
+  container.appendChild(list);
+
+  function render(q) {
+    list.innerHTML = '';
+    var items = all.filter(function (s) {
+      if (q.length === 0) return true;
+      return norm(s.sku).indexOf(norm(q)) >= 0 || norm(s.purpose || '').indexOf(norm(q)) >= 0;
+    }).slice(0, 12);
+    if (items.length === 0) {
+      var none = document.createElement('div');
+      none.className = 'msg bot';
+      none.textContent = 'По этому запросу в результате ничего нет';
+      list.appendChild(none);
+      return;
+    }
+    items.forEach(function (s) {
+      var b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = s.sku + (s.purpose ? ' — ' + s.purpose : '');
+      b.addEventListener('click', function () { onPick(s); });
+      list.appendChild(b);
+    });
+  }
+
+  input.addEventListener('input', function () { render(input.value.trim()); });
+  render('');
+  return input;
+}
+
+function filterResult() {
+  start('', filterCrumbs());
+  var all = filterList();
+  addMsg(crumbs() + '<span class="label">Результат подбора</span>Найдено ' + all.length + ' артикулов. Сузьте поиском или выберите нужный:');
+  resultSearchBar(chat, all, function (s) { showCard(s); });
+  addKB([
+    { text: 'Рассчитать для ' + (all[0] ? all[0].sku : 'артикула'), action: function () { if (all[0]) calcScreen(all[0].sku); }, cls: 'cta' },
+    { text: 'Изменить тип', action: filterType, cls: 'back' },
+    { text: 'Изменить основу', action: filterChem, cls: 'back' },
+    { text: 'Сбросить подбор', action: paramScreen, cls: 'back' },
+    { text: 'В меню', action: mainMenu, cls: 'back' }
+  ]);
+}
+
+function skuList(cat, page) {
+  start(cat, ['Меню', 'Каталог', cat]);
+  var all = DB.sku.filter(function (s) { return (s.chemistry || 'Прочее') === cat; });
+  addMsg(crumbs() + '<span class="label">' + esc(cat) + '</span>Артикулов в группе: ' + all.length + '. Сузьте поиском:');
+  resultSearchBar(chat, all, function (s) { showCard(s); });
+  addKB([
+    { text: 'К категориям', action: categoryScreen, cls: 'back' },
+    { text: 'В меню', action: mainMenu, cls: 'back' }
+  ]);
+}
+
 
 function filterApp() {
   start('', filterCrumbs());
