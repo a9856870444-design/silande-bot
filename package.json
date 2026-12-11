@@ -14,9 +14,11 @@
     "facets": "python3 build_facets.py",
     "test:ui": "node scripts/run-ui-test.js",
     "check": "node --check public/app.js && python3 fix_cards.py && python3 audit_bot.py",
-    "verify": "npm run check && npm run test:ui && npm run serve",
+    "verify": "npm run check && npm run env:check && npm run docs:check && npm run test:ui && npm run serve",
     "serve": "node scripts/serve.js",
     "stop": "lsof -ti :8080 | xargs kill -9 || true",
-    "restart": "npm run stop && npm run serve"
+    "restart": "npm run stop && npm run serve",
+    "docs:check": "node scripts/check-docs.js",
+    "env:check": "node scripts/check-env.js"
   }
 }

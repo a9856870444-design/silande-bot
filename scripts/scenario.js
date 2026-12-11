@@ -93,6 +93,23 @@
     out.push('FAIL  исключение: ' + (e && e.message ? e.message : String(e)));
   }
 
+
+  /* события воронки */
+  await new Promise(function (r) { setTimeout(r, 400); });
+  const stats = await fetch('/api/events/stats').then(function (r) { return r.json(); });
+  ok('события: карточка записана', (stats.card || 0) > 0);
+  ok('события: расчёт записан', (stats.calc || 0) > 0);
+
+  LEAD_TYPE = 'webapp';
+  leadForm({ sku: 'MF2158', question: 'проверка событий' });
+  document.getElementById('lead_name').value = 'Тест Событий';
+  document.getElementById('lead_contact').value = '+79990001122';
+  document.getElementById('lead_consent').checked = true;
+  submitLead();
+  await new Promise(function (r) { setTimeout(r, 1500); });
+  const stats2 = await fetch('/api/events/stats').then(function (r) { return r.json(); });
+  ok('события: заявка записана', (stats2.lead || 0) > 0);
+
   const fails = out.filter(function (x) { return x.indexOf('FAIL') === 0; }).length;
   out.push('итог: ' + fails + ' провалов');
   console.log(out.join('\n'));

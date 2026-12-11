@@ -239,6 +239,7 @@ function buildPanelHtml(sku) {
 
 function showCard(sku) {
   CURRENT = sku.sku;
+  logEvent('card', { sku: sku.sku });
   start(sku.sku, ['Меню', 'Карточка']);
   addMsg(crumbs() + buildCardHtml(sku));
   if (isDesktop()) panel.innerHTML = buildPanelHtml(sku);
@@ -594,6 +595,7 @@ function submitLead() {
     body: JSON.stringify(payload)
   }).then(function (r) { return r.json(); }).then(function (res) {
     const num = res && res.id ? res.id : '';
+    logEvent('lead', { sku: payload.sku, client_type: payload.client_type, id: num });
     start('Заявка');
     addMsg(crumbs() + '<span class="label">Готово</span>Заявка принята' + (num ? ', номер <b>' + esc(num) + '</b>' : '') + '.<br><br>' +
       '<b>Имя:</b> ' + esc(name) + '<br><b>Контакт:</b> ' + esc(contact) +
@@ -1314,6 +1316,7 @@ function tempWarn(sku, temp) {
 function renderCalcMode() {
   var sku = DB.sku.filter(function (s) { return s.sku === CALC2.sku; })[0];
   if (sku === undefined) { calcScreen(null); return; }
+  logEvent('calc', { mode: CALC2.mode, sku: sku.sku });
   var p = CALC2.params;
   var v = calcVolume();
   var dens = parseDensity(sku);
@@ -1425,4 +1428,15 @@ function calcResult(type, vals, sku) {
   if (type === 'circle') { CALC2.sub = 'circle'; CALC2.params = { d: vals.d, l: vals.l, temp: null }; }
   if (type === 'flat') { CALC2.sub = 'flat'; CALC2.params = { s: vals.s, t: vals.t, temp: null }; }
   renderCalcMode();
+}
+
+/* ===== v25: события воронки ===== */
+function logEvent(type, data) {
+  try {
+    fetch('/api/event', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(Object.assign({ type: type }, data || {}))
+    }).catch(function () {});
+  } catch (e) {}
 }

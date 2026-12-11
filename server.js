@@ -9,6 +9,7 @@ const LEADS = path.join(ROOT, 'data', 'leads.jsonl');
 const RETENTION_DAYS = Number(process.env.RETENTION_DAYS || 90);
 const PRIVACY_TOKEN = String(process.env.PRIVACY_ADMIN_TOKEN || '');
 const SEARCH = path.join(ROOT, 'data', 'search.jsonl');
+const EVENTS = path.join(ROOT, 'data', 'events.jsonl');
 
 (function loadEnv() {
   const f = path.join(ROOT, '.env');
@@ -125,6 +126,35 @@ http.createServer(async (req, res) => {
 
   if (p === '/api/config') {
     return json(200, { publicUrl: String(process.env.PUBLIC_URL || '') });
+  }
+
+  if (p === '/api/event' && req.method === 'POST') {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    try {
+      const ev = Object.assign({ ts: new Date().toISOString() }, JSON.parse(body.length > 0 ? body : '{}'));
+      fs.mkdirSync(path.dirname(EVENTS), { recursive: true });
+      fs.appendFileSync(EVENTS, JSON.stringify(ev) + '\n');
+      try { fs.chmodSync(EVENTS, 0o600); } catch (e) {}
+    } catch (e) {
+      return json(400, { ok: false, error: 'bad json' });
+    }
+    return json(200, { ok: true });
+  }
+
+  if (p === '/api/events/stats') {
+    const counts = {};
+    if (fs.existsSync(EVENTS)) {
+      for (const line of fs.readFileSync(EVENTS, 'utf8').split('\n')) {
+        if (line.trim().length === 0) continue;
+        try {
+          const ev = JSON.parse(line);
+          const key = String(ev.type || 'unknown');
+          counts[key] = (counts[key] || 0) + 1;
+        } catch (e) {}
+      }
+    }
+    return json(200, counts);
   }
 
   if (p === '/api/health') {
