@@ -896,6 +896,7 @@ function filterResult(page) {
     return { title: s.sku + (s.purpose ? ' — ' + s.purpose : ''), action: function () { showCard(s); } };
   }), page || 0, function (p) { filterResult(p); }, 'Результат подбора');
   addKB([
+    { text: 'Рассчитать для этого артикула', action: function () { calcScreen(list[0].sku); }, cls: 'cta' },
     { text: 'Изменить тип', action: filterType, cls: 'back' },
     { text: 'Изменить основу', action: filterChem, cls: 'back' },
     { text: 'Сбросить подбор', action: paramScreen, cls: 'back' },
