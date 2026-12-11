@@ -108,6 +108,21 @@
     ok('уникальный calc не растёт при пересчёте', uB === uA);
     ok('общий calc растёт при пересчёте', tB > tA);
 
+
+    CALC2 = { mode: 'igu', sub: null, params: { p: 6, w: 10, t: 6, temp: 23 }, sku: null, packIdx: 0, coefIdx: 0 };
+    modeProduct();
+    ok('рекомендация артикулов показана', txt().indexOf('Рекомендуем') >= 0);
+    const recTop = recommendSku(3);
+    ok('рекомендация: артикулы из нужного узла', recTop.length >= 3 && (recTop[0].application || []).indexOf('Стеклопакеты и вторичный контур') >= 0);
+    CALC2.sku = recTop[0].sku;
+    renderCalcMode();
+    const orderBtn = Array.from(document.querySelectorAll('.kb .btn')).filter(function (b) { return b.textContent.indexOf('Оставить заявку') >= 0; })[0];
+    if (orderBtn) orderBtn.click();
+    await new Promise(function (r) { setTimeout(r, 300); });
+    const calcField = document.getElementById('lead_calc');
+    ok('поле расчёт заполнено', calcField ? calcField.value.length > 20 : false);
+    ok('в расчёте есть режим и итог', calcField ? (calcField.value.indexOf('Режим:') >= 0 && calcField.value.indexOf('Итого к заказу') >= 0) : false);
+
     LEAD_TYPE = 'webapp';
     leadForm({ sku: 'MF2158', question: 'проверка событий' });
     document.getElementById('lead_name').value = 'Тест Событий';

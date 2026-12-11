@@ -1253,23 +1253,52 @@ function collectParams(ids) {
   });
 }
 
+function recommendSku(limit) {
+  var want = [];
+  if (CALC2.mode === 'igu') want = ['Стеклопакеты и вторичный контур'];
+  if (CALC2.mode === 'struct') want = ['Структурное остекление и фасады'];
+  if (CALC2.mode === 'foam') want = ['Монтажные швы и уплотнение'];
+  if (CALC2.mode === 'primer') want = ['Подготовка поверхности'];
+  if (CALC2.mode === 'tape') want = ['Стеклопакеты и вторичный контур'];
+
+  var primary = DB.sku.filter(function (s) {
+    var apps = s.application || [];
+    return want.some(function (w) { return apps.indexOf(w) >= 0; });
+  });
+  var secondary = DB.sku.filter(function (s) {
+    if (primary.indexOf(s) >= 0) return false;
+    return s.product_type === 'Герметик' || s.product_type === 'Клей';
+  });
+  return primary.concat(secondary).slice(0, limit || 5);
+}
+
 function modeProduct() {
   start('Калькулятор', ['Меню', 'Калькулятор', calcModeName(), 'Артикул']);
-  addMsg(crumbs() + '<span class="label">Артикул</span>Введите артикул или выберите из списка:');
+  var rec = recommendSku(5);
+  addMsg(crumbs() + '<span class="label">Рекомендуем для этого расчёта</span>Подобрано по режиму «' + esc(calcModeName()) + '». Остальные — через поиск ниже.');
+
+  var btns = rec.map(function (s) {
+    return {
+      text: '★ ' + s.sku + (s.purpose ? ' — ' + s.purpose : ''),
+      action: function () { CALC2.sku = s.sku; CALC2.packIdx = 0; renderCalcMode(); }
+    };
+  });
+  addKB(btns);
+
+  addMsg('<span class="label">Другой артикул</span>Поиск по каталогу:');
   var input = document.createElement('input');
   input.className = 'search-input';
   input.placeholder = 'MF2158';
   chat.appendChild(input);
+
   var list = document.createElement('div');
   list.className = 'kb';
   chat.appendChild(list);
 
   function render(q) {
     list.innerHTML = '';
-    DB.sku.filter(function (s) {
-      if (q.length === 0) return true;
-      return norm(s.sku).indexOf(norm(q)) >= 0;
-    }).slice(0, 8).forEach(function (s) {
+    if (q.length === 0) return;
+    DB.sku.filter(function (s) { return norm(s.sku).indexOf(norm(q)) >= 0; }).slice(0, 8).forEach(function (s) {
       var b = document.createElement('button');
       b.className = 'btn';
       b.textContent = s.sku + (s.purpose ? ' — ' + s.purpose : '');
@@ -1279,12 +1308,22 @@ function modeProduct() {
   }
 
   input.addEventListener('input', function () { render(input.value.trim()); });
-  render('');
+
   addKB([
+    { text: 'Показать весь список', action: function () { allSkusForCalc(0); } },
     { text: 'Назад к данным', action: modeInput, cls: 'back' },
     { text: 'В меню', action: mainMenu, cls: 'back' }
   ]);
   setTimeout(function () { input.focus(); }, 100);
+}
+
+function allSkusForCalc(page) {
+  start('Калькулятор', ['Меню', 'Калькулятор', calcModeName(), 'Все артикулы']);
+  addMsg(crumbs() + '<span class="label">Все артикулы</span>Выберите продукт:');
+  pager(DB.sku.map(function (s) {
+    return { title: s.sku + (s.purpose ? ' — ' + s.purpose : ''), action: function () { CALC2.sku = s.sku; CALC2.packIdx = 0; renderCalcMode(); } };
+  }), page || 0, function (p2) { allSkusForCalc(p2); }, 'Все артикулы');
+  addKB([{ text: 'Назад к рекомендациям', action: modeProduct, cls: 'back' }, { text: 'В меню', action: mainMenu, cls: 'back' }]);
 }
 
 function calcVolume() {
@@ -1419,11 +1458,17 @@ function renderCalcMode() {
     text: 'Оставить заявку',
     action: function () {
       LEAD_TYPE = 'price';
-      leadForm({
-        sku: sku.sku,
-        question: 'Расчёт: ' + calcModeName(),
-        calc: calcModeName() + '\n' + msg.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 400)
-      });
+      var lines = [];
+      lines.push('Режим: ' + calcModeName() + (CALC2.sub ? ', ' + CALC2.sub : ''));
+      lines.push('Артикул: ' + sku.sku);
+      if (v.vol > 0) lines.push('Объём: ' + (v.vol * 1000).toFixed(2) + ' л');
+      if (total !== null) {
+        lines.push('Масса без коэффициента: ' + mass.toFixed(2) + ' кг');
+        lines.push('Коэффициент: ' + COEFS[CALC2.coefIdx][0] + ' ×' + coef.toFixed(2));
+        lines.push('Итого к заказу: ' + total.toFixed(2) + ' кг');
+        lines.push('Фасовка: ' + pack.label + ' × ' + count + ' шт');
+      }
+      leadForm({ sku: sku.sku, question: 'Расчёт: ' + calcModeName(), calc: lines.join('\n') });
     },
     cls: 'cta'
   });
