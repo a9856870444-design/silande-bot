@@ -574,6 +574,14 @@ function submitLead() {
   const payload = { name: name, contact: contact, sku: sku, question: question, calc: calc, client_type: LEAD_TYPE, marketing: (mk === null ? false : mk.checked) };
   LEAD_TYPE = 'webapp';
 
+  if (window.__demo === true) {
+    start('Заявка');
+    addMsg(crumbs() + '<span class="label">Демо-версия</span>Это демонстрационный каталог без сервера: заявка не отправляется.<br><br>' +
+      'Свяжитесь с менеджером по телефону <b>+7 (495) 741-12-12</b> или письмом на info@silande.ru, указав артикул и расчёт.');
+    addKB([{ text: 'В меню', action: mainMenu, cls: 'back' }]);
+    return;
+  }
+
   start('Заявка');
   addMsg(crumbs() + '<span class="label">Отправка</span>Отправляем заявку...');
 
@@ -1524,3 +1532,7 @@ function logEvent(type, data) {
     }).catch(function () {});
   } catch (e) {}
 }
+
+
+/* демо-режим: если сервера нет, заявки недоступны */
+fetch('/api/health').then(function (r) { return r.json(); }).then(function () { window.__demo = false; }).catch(function () { window.__demo = true; });
