@@ -5,3 +5,7 @@ data/*.jsonl
 app.diff
 data/ui-test.json
 css-report.txt
+data/mf2158_bot.backup*.json
+data/pdf_text/
+data/pdf_index.csv
+data/specs_worksheet.csv
