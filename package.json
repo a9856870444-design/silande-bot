@@ -9,16 +9,21 @@
   },
   "scripts": {
     "start": "node server.js",
+    "serve": "node scripts/serve.js",
+    "serve:log": "npm run serve && npm run log",
+    "stop": "lsof -ti :8080 | xargs kill -9 || true",
+    "restart": "npm run stop && npm run serve",
+    "log": "tail -f data/server.log",
     "audit": "python3 audit_bot.py",
     "cards": "python3 fix_cards.py",
     "facets": "python3 build_facets.py",
-    "test:ui": "node scripts/run-ui-test.js",
-    "check": "node --check public/app.js && python3 fix_cards.py && python3 audit_bot.py",
-    "verify": "npm run check && npm run env:check && npm run docs:check && npm run test:ui && npm run serve",
-    "serve": "node scripts/serve.js",
-    "stop": "lsof -ti :8080 | xargs kill -9 || true",
-    "restart": "npm run stop && npm run serve",
+    "maps": "python3 make_maps.py && python3 make_flow.py",
+    "public:check": "node scripts/check-public.js",
+    "env:check": "node scripts/check-env.js",
     "docs:check": "node scripts/check-docs.js",
-    "env:check": "node scripts/check-env.js"
+    "test:ui": "node scripts/run-ui-test.js",
+    "check": "node --check public/app.js && node --check scripts/scenario.js && python3 fix_cards.py && python3 audit_bot.py",
+    "verify": "npm run check && npm run public:check && npm run env:check && npm run docs:check && npm run test:ui && npm run serve",
+    "deploy": "bash scripts/deploy.sh"
   }
 }
