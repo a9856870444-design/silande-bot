@@ -195,6 +195,19 @@
     const sloganEl = document.querySelector('.header-sub');
     ok('слоган не обрезан', sloganEl !== null && sloganEl.scrollWidth <= sloganEl.clientWidth + 4);
 
+
+    categoryScreen();
+    await new Promise(function (r) { setTimeout(r, 200); });
+    ok('каталог не переполняет экран', document.documentElement.scrollWidth <= window.innerWidth + 2);
+    docsScreen();
+    await new Promise(function (r) { setTimeout(r, 200); });
+    ok('документы не переполняют экран', document.documentElement.scrollWidth <= window.innerWidth + 2);
+    qaScreen();
+    await new Promise(function (r) { setTimeout(r, 200); });
+    ok('вопросы не переполняют экран', document.documentElement.scrollWidth <= window.innerWidth + 2);
+    mainMenu();
+    await new Promise(function (r) { setTimeout(r, 150); });
+
     LEAD_TYPE = 'webapp';
     leadForm({ sku: 'MF2158', question: 'проверка событий' });
     document.getElementById('lead_name').value = 'Тест Событий';
