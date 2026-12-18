@@ -496,3 +496,31 @@ details.menu-group .kb { margin-top: 0; }
   .search-input { height: 46px; font-size: 16px; }
   .msg { font-size: 14px; }
 }
+
+/* ===== слоган и футер ===== */
+.header-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: none;
+  color: var(--blue, #0064A3);
+  font-family: var(--round);
+  font-size: clamp(10px, 2.6vw, 12.5px);
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+.site-footer {
+  flex-shrink: 0;
+  padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line, #E4E7EC);
+  background: #fff;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3, #6B7280);
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .header-sub { font-size: 10px; letter-spacing: 0; }
+  .site-footer { font-size: 9.5px; }
+}
