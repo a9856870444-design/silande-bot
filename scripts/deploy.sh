@@ -18,6 +18,8 @@ fi
 
 git push -q origin main
 
+cp docs/*.pdf public/docs/ 2>/dev/null || true
+
 TMP="$(mktemp -d)"
 cp -R public/. "$TMP/"
 cd "$TMP"

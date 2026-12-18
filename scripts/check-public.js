@@ -6,7 +6,7 @@ const ALLOWED = [
   'privacy.html', 'legal.html', 'maps.html',
   'flow.html', 'bot-map.html', 'client-path.html', 'selftest.js'
 ];
-const ALLOWED_DIRS = {};
+const ALLOWED_DIRS = { docs: /\.pdf$/i };
 
 const extra = [];
 const missing = [];

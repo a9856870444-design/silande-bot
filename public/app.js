@@ -699,17 +699,7 @@ function showQA(item, sku) {
 }
 
 function docsShow(sku) {
-  if (window.__demo === true) {
-    start(sku.sku, ['Меню', 'Документы', sku.sku]);
-    addMsg(crumbs() + '<span class="label">' + esc(sku.sku) + ' / Документы</span>Технические паспорта в публичном доступе закрыты. Документ выдаётся по запросу: технолог или менеджер пришлют его вам.');
-    addKB([
-      { text: 'Запросить паспорт', action: function () { LEAD_TYPE = 'tech'; leadForm({ sku: sku.sku, question: 'Запрос технического паспорта' }); }, cls: 'cta' },
-      { text: 'К списку', action: docsScreen, cls: 'back' },
-      { text: 'В каталог', action: categoryScreen, cls: 'back' },
-      { text: 'В меню', action: mainMenu, cls: 'back' }
-    ]);
-    return;
-  }
+
   start(sku.sku, ['Меню', 'Документы', sku.sku]);
   const files = (sku.variants || []).filter(function (v) { return v.file; });
   let msg = crumbs() + '<span class="label">' + esc(sku.sku) + ' / Документы</span>';
