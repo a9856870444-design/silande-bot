@@ -34,6 +34,13 @@ ALLOWED.forEach(function (f) {
   if (fs.existsSync(path.join('public', f)) === false) missing.push(f);
 });
 
+const cssText = fs.readFileSync('public/style.css', 'utf8');
+const subBlock = (cssText.match(/\.header-sub\s*\{[^}]*\}/g) || []).join(' ');
+if (subBlock.indexOf('ellipsis') >= 0) {
+  console.log('   FAIL  слоган обрезается многоточием (text-overflow: ellipsis)');
+  extra.push('style.css:.header-sub ellipsis');
+}
+
 const db = JSON.parse(fs.readFileSync('public/mf2158_bot.json', 'utf8'));
 const links = [];
 db.sku.forEach(function (s) {

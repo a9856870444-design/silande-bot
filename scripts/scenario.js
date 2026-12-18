@@ -182,6 +182,19 @@
     mainMenu();
     await new Promise(function (r) { setTimeout(r, 150); });
 
+
+    mainMenu();
+    await new Promise(function (r) { setTimeout(r, 150); });
+    const footDocs = document.querySelector('.site-footer a[data-act="docs"]');
+    ok('футер: счётчик паспортов кликабелен', footDocs !== null);
+    if (footDocs) footDocs.click();
+    await new Promise(function (r) { setTimeout(r, 250); });
+    ok('футер: паспорта ведут к документам', txt().toLowerCase().indexOf('документ') >= 0);
+    mainMenu();
+    await new Promise(function (r) { setTimeout(r, 150); });
+    const sloganEl = document.querySelector('.header-sub');
+    ok('слоган не обрезан', sloganEl !== null && sloganEl.scrollWidth <= sloganEl.clientWidth + 4);
+
     LEAD_TYPE = 'webapp';
     leadForm({ sku: 'MF2158', question: 'проверка событий' });
     document.getElementById('lead_name').value = 'Тест Событий';

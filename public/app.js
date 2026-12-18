@@ -664,13 +664,14 @@ function init() {
     foot.innerHTML =
       '<a href="#" data-act="sku" aria-label="Открыть каталог артикулов">' + DB.sku.length + ' SKU</a>' +
       ' · <a href="#" data-act="qa" aria-label="Открыть вопросы и ответы">' + qaCount + ' Q&A</a>' +
-      ' · <span>' + docsCount + ' паспортов</span>';
+      ' · <a href="#" data-act="docs" aria-label="Открыть список документов">' + docsCount + ' паспортов</a>';
     foot.onclick = function (e) {
       var el = e.target.closest ? e.target.closest('a[data-act]') : null;
       if (el === null) return;
       e.preventDefault();
       if (el.getAttribute('data-act') === 'sku') categoryScreen();
       if (el.getAttribute('data-act') === 'qa') qaScreen();
+      if (el.getAttribute('data-act') === 'docs') docsScreen();
     };
     if (handleDeepLink() === false) mainMenu();
   }).catch(function (e) {
