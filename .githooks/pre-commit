@@ -2,6 +2,7 @@
 set -e
 node --check public/app.js
 python3 fix_cards.py > /dev/null
+node scripts/check-public.js > /dev/null
 if ! python3 audit_bot.py; then
   echo ""
   echo "КОММИТ ОСТАНОВЛЕН: аудит нашёл долги."

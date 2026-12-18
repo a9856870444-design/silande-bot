@@ -499,9 +499,6 @@ details.menu-group .kb { margin-top: 0; }
 
 /* ===== слоган и футер ===== */
 .header-sub {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   text-transform: none;
   color: var(--blue, #0064A3);
   font-family: var(--round);
