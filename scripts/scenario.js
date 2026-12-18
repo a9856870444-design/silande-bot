@@ -163,6 +163,25 @@
     ok('кнопка Паспорт PDF есть в карточке', pdfBtn !== undefined);
     ok('карточка не переполняет экран', document.documentElement.scrollWidth <= window.innerWidth + 2);
 
+
+    /* слоган и футер */
+    ok('слоган в шапке есть', txt().indexOf('Одна система') >= 0);
+    const sloganLink = document.querySelector('.header-sub a');
+    ok('слоган — ссылка с aria-label', sloganLink !== null && (sloganLink.getAttribute('aria-label') || '').length > 10);
+    const footSku = document.querySelector('.site-footer a[data-act="sku"]');
+    ok('футер: счётчик SKU кликабелен', footSku !== null);
+    if (footSku) footSku.click();
+    await new Promise(function (r) { setTimeout(r, 250); });
+    ok('футер: SKU ведёт в каталог', txt().toLowerCase().indexOf('каталог') >= 0);
+    mainMenu();
+    await new Promise(function (r) { setTimeout(r, 150); });
+    const footQa = document.querySelector('.site-footer a[data-act="qa"]');
+    if (footQa) footQa.click();
+    await new Promise(function (r) { setTimeout(r, 250); });
+    ok('футер: Q&A ведёт к вопросам', txt().toLowerCase().indexOf('q&a') >= 0 || txt().toLowerCase().indexOf('артикул') >= 0);
+    mainMenu();
+    await new Promise(function (r) { setTimeout(r, 150); });
+
     LEAD_TYPE = 'webapp';
     leadForm({ sku: 'MF2158', question: 'проверка событий' });
     document.getElementById('lead_name').value = 'Тест Событий';

@@ -548,3 +548,24 @@ details.menu-group .kb { margin-top: 0; }
   .header-sub { font-size: 9.5px; }
   .logo { width: 28px; height: 28px; font-size: 13px; }
 }
+
+/* ===== мобильная ширина ===== */
+@media (max-width: 480px) {
+  .chat { padding: 14px 12px calc(22px + env(safe-area-inset-bottom, 0px)); }
+  .kb .btn, .kb a.btn {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 12px;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .kb.grid2 { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kb.grid2 .btn { font-size: 11px; padding: 10px 6px; }
+  .sku-tag { font-size: 22px; }
+  .spec { grid-template-columns: 96px 1fr; gap: 8px; }
+  .panel-row { grid-template-columns: 110px 1fr; gap: 10px; }
+  .search-input { height: 46px; font-size: 16px; }
+  .msg { font-size: 14px; }
+}
