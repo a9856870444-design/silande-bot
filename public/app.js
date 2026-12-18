@@ -247,6 +247,7 @@ function showCard(sku) {
   addKB([
     { text: 'Оставить заявку', action: function () { LEAD_TYPE = 'webapp'; leadForm({ sku: sku.sku, question: sku.name || '' }); }, cls: 'cta' },
     { text: 'Калькулятор расхода', action: function () { calcScreen(sku.sku); } },
+    { text: 'Паспорт PDF', action: function () { docsShow(sku); } },
     { text: 'Поделиться', action: function () {
         const base = (window.__cfg && window.__cfg.publicUrl) ? window.__cfg.publicUrl.replace(/\/+$/, '') + '/' : window.location.origin + window.location.pathname;
         const url = base + '?start=' + sku.sku;
