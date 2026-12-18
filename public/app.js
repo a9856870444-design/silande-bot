@@ -651,7 +651,7 @@ function init() {
   }).then(function (data) {
     DB = data;
     const qaCount = DB.sku.reduce(function (acc, s) { return acc + (s.qa || []).length; }, 0);
-    status.textContent = 'Одна система. Один узел. Одна ответственность';
+    status.innerHTML = '<a href="./" aria-label="SILANDE: одна система, один узел, одна ответственность. Перейти на главную" title="На главную" style="color:inherit;text-decoration:none">Одна система. Один узел. Одна ответственность</a>';
     var docsCount = DB.sku.reduce(function (acc, x) { return acc + ((x.variants || []).filter(function (v) { return v.file; }).length); }, 0);
     var foot = document.getElementById('site-footer');
     if (foot === null) {
@@ -661,7 +661,17 @@ function init() {
       var appEl = document.querySelector('.app');
       if (appEl !== null) appEl.appendChild(foot);
     }
-    foot.textContent = DB.sku.length + ' SKU · ' + qaCount + ' Q&A · ' + docsCount + ' паспортов';
+    foot.innerHTML =
+      '<a href="#" data-act="sku" aria-label="Открыть каталог артикулов">' + DB.sku.length + ' SKU</a>' +
+      ' · <a href="#" data-act="qa" aria-label="Открыть вопросы и ответы">' + qaCount + ' Q&A</a>' +
+      ' · <span>' + docsCount + ' паспортов</span>';
+    foot.onclick = function (e) {
+      var el = e.target.closest ? e.target.closest('a[data-act]') : null;
+      if (el === null) return;
+      e.preventDefault();
+      if (el.getAttribute('data-act') === 'sku') categoryScreen();
+      if (el.getAttribute('data-act') === 'qa') qaScreen();
+    };
     if (handleDeepLink() === false) mainMenu();
   }).catch(function (e) {
     addMsg('Не удалось загрузить базу. Откройте страницу через сервер: <b>node server.js</b><br><br><small>' + esc(e.message) + '</small>');
