@@ -473,3 +473,5 @@ details.menu-group .kb { margin-top: 0; }
 
 .compare-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .compare-wrap .compare-table { min-width: 320px; }
+
+.kb a.btn { text-decoration: none; }
