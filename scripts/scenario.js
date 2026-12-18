@@ -154,6 +154,15 @@
     await new Promise(function (r) { setTimeout(r, 120); });
     ok('каталог: пустой результат сообщает об этом', txt().indexOf('ничего нет') >= 0);
 
+
+    /* переполнение по ширине */
+    ok('нет горизонтальной прокрутки', document.documentElement.scrollWidth <= window.innerWidth + 2);
+    showCard(DB.sku[0]);
+    await new Promise(function (r) { setTimeout(r, 200); });
+    const pdfBtn = Array.from(document.querySelectorAll('.kb .btn, .kb a.btn')).filter(function (b) { return b.textContent.indexOf('Паспорт PDF') >= 0; })[0];
+    ok('кнопка Паспорт PDF есть в карточке', pdfBtn !== undefined);
+    ok('карточка не переполняет экран', document.documentElement.scrollWidth <= window.innerWidth + 2);
+
     LEAD_TYPE = 'webapp';
     leadForm({ sku: 'MF2158', question: 'проверка событий' });
     document.getElementById('lead_name').value = 'Тест Событий';
