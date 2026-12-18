@@ -470,3 +470,6 @@ details.menu-group > summary.menu-group-title { font-family: var(--round); font-
 .chat > .kb { margin-bottom: 12px; }
 .chat > details.menu-group { margin-bottom: 12px; }
 details.menu-group .kb { margin-top: 0; }
+
+.compare-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.compare-wrap .compare-table { min-width: 320px; }

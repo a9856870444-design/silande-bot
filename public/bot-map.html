@@ -1,47 +1,90 @@
-
-<h2>3. Состояние</h2>
-<div class="g g3">
-<div class="card"><h3>В памяти</h3><ul><li><code>DB</code> — каталог 43 SKU</li><li><code>CURRENT</code> — открытый SKU</li><li><code>NAV</code> — стек крошек</li><li><code>LEAD_TYPE</code> — webapp / tech / price</li><li><code>FAV</code>, <code>COMPARE</code></li></ul></div>
-<div class="card"><h3>В браузере</h3><ul><li><code>localStorage.fav</code></li><li><code>lastLead</code> — антиспам 5 мин</li><li><code>demo</code> — обход антиспама</li></ul></div>
-<div class="card"><h3>В окне</h3><ul><li><code>window.__calcSku</code></li><li><code>Telegram.WebApp.sendData</code></li></ul></div>
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SILANDE · Карта бота</title><style>
+:root{--ink:#101215;--ink2:#3D434D;--ink3:#6B7280;--line:#E4E7EC;--blue:#0064A3;--paper:#F6F7F9;
+--round:"Manrope",ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--round)}
+header{padding:26px 30px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+h1{margin:0;font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:-.02em}
+.sub{margin:8px 0 0;color:var(--ink3);font-size:13px}
+main{padding:24px 30px 70px;max-width:1300px}
+h2{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin:26px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.g{display:grid;gap:12px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.card ul{margin:0;padding-left:16px;font-size:13px;color:var(--ink2)}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.kpi b{display:block;font-size:24px;font-weight:800;color:var(--blue)}
+.kpi span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;font-size:12px}
+.node{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:600}
+.node.act{border-color:var(--blue);color:var(--blue)}
+.arrow{color:var(--ink3)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+@media(max-width:900px){.g3,.g4,.kpi{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="eyebrow">SILANDE · карта бота</div><h1>Структура и связи</h1>
+<p class="sub">Собрано из текущей базы: 43 артикулов, 510 пар вопрос-ответ, 49 паспортов</p></header>
+<main>
+<div class="kpi">
+<div><b>43</b><span>артикулов</span></div>
+<div><b>510</b><span>вопросов</span></div>
+<div><b>49</b><span>паспортов</span></div>
+<div><b>6</b><span>режимов расчёта</span></div>
 </div>
 
-<h2>4. Цепочки</h2>
+<h2>1. Вход</h2>
+<div class="flow">
+<span class="node act">Чат с ботом</span><span class="arrow">→</span>
+<span class="node">Команда «старт»</span><span class="arrow">→</span>
+<span class="node">Кнопка приложения</span><span class="arrow">→</span>
+<span class="node act">Открытие по ссылке с артикулом</span><span class="arrow">→</span>
+<span class="node">Карточка</span></div>
 
-<div class="card"><h3>Цепочка A · Поиск по артикулу</h3>
-<div class="flow"><span class="node act">mainMenu</span><span class="arrow">→</span><span class="node">поле + подсказки</span><span class="arrow">→</span><span class="node act">smartSearch</span><span class="arrow">→</span><span class="node">logSearch</span><span class="arrow">→</span><span class="node act">showCard</span><span class="arrow">→</span><span class="node">CURRENT=sku</span></div>
-<ul><li>Порядок: точный артикул → вхождение → название → ключ specs → вопрос Q&amp;A → <code>notFound</code></li><li><code>norm()</code>: верхний регистр, кириллица в латиницу, снятие пробелов и дефисов</li></ul></div>
+<h2>2. Поиск и каталог</h2>
+<div class="g g3">
+<div class="card"><h3>Поиск</h3><ul><li>точный артикул, вхождение, название</li><li>ключ характеристики, вопрос Q&amp;A</li><li>кириллица и регистр не важны</li><li>промах → заявка технологу</li></ul></div>
+<div class="card"><h3>Фильтр</h3><ul><li>отрасль → узел → тип → основа → компонентность</li><li>пустые шаги пропускаются</li><li>поиск внутри результата</li><li>кнопка «Рассчитать для …»</li></ul></div>
+<div class="card"><h3>Каталог по основе</h3><ul><li>Силикон 35, MS-полимер 2, Бутил 2, Праймер 2, Полисульфид 1, Эпоксид 1</li></ul></div>
+</div>
 
-<div class="card"><h3>Цепочка B · Калькулятор</h3>
-<div class="flow"><span class="node act">showCard</span><span class="arrow">→</span><span class="node act">calcScreen</span><span class="arrow">→</span><span class="node">calcInput</span><span class="arrow">→</span><span class="node act">calcPick</span><span class="arrow">→</span><span class="node act">calcResult</span><span class="arrow">→</span><span class="node">parseDensity · parsePack</span><span class="arrow">→</span><span class="node act">leadForm</span></div>
-<ul><li>Объём: прямоуг <code>(w/1000)(d/1000)L</code>, треуг <code>(a/1000)²/2·L</code>, круг <code>π(d/1000)²/4·L</code>, плоский <code>S·t/1000</code></li><li>Масса = объём × плотность, запас 10 %, упаковок = <code>ceil(safe/pack)</code></li><li>Плотность вне 0–5 → подстановка 1,3 с пометкой</li></ul></div>
+<h2>3. Карточка продукта</h2>
+<div class="g g4">
+<div class="card"><h3>Состав</h3><ul><li>тип: Герметик 34, Покрытие 3, Клей 3, Праймер 2, Пена 1</li><li>компонентность: 1К 34, 2К 7, не применимо 2</li></ul></div>
+<div class="card"><h3>Характеристики</h3><ul><li>группы: технологические, прочность, температура, химстойкость, упаковка, соответствие</li><li>склеек из паспортов нет</li></ul></div>
+<div class="card"><h3>Документы</h3><ul><li>49 паспортов отдаются сервером</li><li>кнопка «Паспорт: артикул»</li><li>старые ссылки живы через карту</li></ul></div>
+<div class="card"><h3>Действия</h3><ul><li>заявка, калькулятор, поделиться, сравнить</li><li>технолог, к списку, избранное, копировать</li></ul></div>
+</div>
 
-<div class="card"><h3>Цепочка C · Заявка</h3>
-<div class="flow"><span class="node act">leadForm</span><span class="arrow">→</span><span class="node">имя · контакт · артикул · вопрос · расчёт</span><span class="arrow">→</span><span class="node act">submitLead</span><span class="arrow">→</span><span class="node">валидация</span><span class="arrow">→</span><span class="node">152-ФЗ</span><span class="arrow">→</span><span class="node">антиспам</span><span class="arrow">→</span><span class="node act">POST /api/lead</span></div>
-<ul><li>Сервер: <code>leads.jsonl</code> → <code>sendBitrix</code> → <code>sendTelegram</code> → <code>{ok, id}</code></li><li>Клиент: номер заявки, сброс <code>LEAD_TYPE</code>, <code>sendData</code> в Telegram</li></ul></div>
-
-<div class="card"><h3>Цепочка D · Q&amp;A</h3>
-<div class="flow"><span class="node act">qaScreen</span><span class="arrow">→</span><span class="node">pager 8</span><span class="arrow">→</span><span class="node act">skuQA</span><span class="arrow">→</span><span class="node act">showQA(q, sku)</span><span class="arrow">→</span><span class="node">showCard(sku)</span></div>
-<ul><li>SKU передаётся параметром, возврат в продукт работает</li></ul></div>
-
-<div class="card"><h3>Цепочка E · Промах поиска</h3>
-<div class="flow"><span class="node act">smartSearch</span><span class="arrow">→</span><span class="node act">notFound(q)</span><span class="arrow">→</span><span class="node">logSearch(false)</span><span class="arrow">→</span><span class="node act">leadForm(tech)</span></div>
-<ul><li>Запрос попадает и в заявку, и в <code>search.jsonl</code></li></ul></div>
-
-<h2>5. Сервер</h2>
-<table><thead><tr><th style="width:22%">Маршрут</th><th style="width:34%">Что делает</th><th>Запись</th></tr></thead><tbody>
-<tr><td><code>GET /api/health</code></td><td>проверка живости</td><td>—</td></tr>
-<tr><td><code>POST /api/lead</code></td><td>лог → Битрикс24 → Telegram</td><td><code>data/leads.jsonl</code></td></tr>
-<tr><td><code>POST /api/search</code></td><td>учёт поисковых запросов</td><td><code>data/search.jsonl</code></td></tr>
-<tr><td><code>GET /*</code></td><td>статика из <code>public/</code></td><td>—</td></tr>
+<h2>4. Калькулятор · 6 режимов</h2>
+<table><thead><tr><th>Режим</th><th>Что считает</th><th>Особенности</th></tr></thead><tbody>
+<tr><td>Шов</td><td>прямоугольный, треугольный, круглый, плоский</td><td>плотность, фасовка, коэффициент по узлу</td></tr>
+<tr><td>Кромка стеклопакета</td><td>периметр × ширина × толщина слоя</td><td>рекомендуются стеклопакетные артикулы</td></tr>
+<tr><td>Структурная вклейка</td><td>периметр × ширина вклейки × глубина</td><td>фасадные артикулы</td></tr>
+<tr><td>Пена в полость</td><td>объём полости, выход баллона</td><td>усадка по паспорту</td></tr>
+<tr><td>Праймер</td><td>площадь × норма расхода</td><td>норма запрашивается, если нет в паспорте</td></tr>
+<tr><td>Лента</td><td>длина × ширина, рулоны</td><td>метраж рулона из паспорта</td></tr>
 </tbody></table>
-
-<h2>6. Где цепочки рвутся</h2>
 <div class="g g3">
-<div class="card"><h3>Данные</h3><ul><li>папки <code>docs/</code> нет — TDS не открывается</li><li>все 43 артикула с характеристиками</li><li>склейки паспортов разобраны</li></ul></div>
-<div class="card"><h3>Логика</h3><ul><li>подотрасли не связаны с SKU</li><li>праймер числится химией</li><li>цен и наличия нет</li></ul></div>
-<div class="card"><h3>Эксплуатация</h3><ul><li>Битрикс24 ждёт вебхук</li><li>уведомления ждут токен</li><li>аналитики экранов нет</li></ul></div>
+<div class="card"><h3>Компонент A и B</h3><ul><li>для 2К делит итог по соотношению из паспорта</li><li>в режимах ленты и праймера не считается</li></ul></div>
+<div class="card"><h3>Коэффициент узла</h3><ul><li>×1,00 без коэффициента</li><li>×1,05 горизонтальный шов</li><li>×1,10 вертикальный, ×1,15 потолочный и ручное нанесение</li><li>сохраняется между режимами</li></ul></div>
+<div class="card"><h3>Проверки</h3><ul><li>температура объекта против паспорта</li><li>нули и отрицательные значения</li><li>фасовка сбрасывается при смене артикула</li></ul></div>
 </div>
 
-<div class="note">Сверено с кодом: 16 функций-экранов, 3 эндпоинта, 5 единиц состояния. Карта построена по <b>public/app.js</b> и <b>server.js</b>.</div>
+<h2>5. Заявка</h2>
+<div class="flow">
+<span class="node act">Форма</span><span class="arrow">→</span><span class="node">валидация контакта</span><span class="arrow">→</span>
+<span class="node">согласие 152-ФЗ</span><span class="arrow">→</span><span class="node">антиспам 5 минут</span><span class="arrow">→</span>
+<span class="node act">/api/lead</span><span class="arrow">→</span><span class="node">журнал</span><span class="arrow">→</span><span class="node">CRM</span><span class="arrow">→</span><span class="node">Telegram</span></div>
+
+<h2>6. Сервер и данные</h2>
+<div class="g g3">
+<div class="card"><h3>Маршруты</h3><ul><li>/api/health, /api/config</li><li>/api/lead, /api/search</li><li>/api/event, /api/events/stats</li><li>/docs — только PDF</li></ul></div>
+<div class="card"><h3>Файлы</h3><ul><li>data/leads.jsonl — заявки</li><li>data/search.jsonl — поисковые запросы</li><li>data/events.jsonl — воронка</li><li>data/docs_map.csv — старые ссылки</li></ul></div>
+<div class="card"><h3>Проверки</h3><ul><li>fix_cards.py — данные</li><li>audit_bot.py — связи</li><li>check-env.js, check-docs.js</li><li>UI-тест: 38 сценариев</li></ul></div>
+</div>
 </main></body></html>

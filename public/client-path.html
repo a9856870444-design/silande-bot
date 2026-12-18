@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SILANDE · Путь клиента</title><style>
+:root{--ink:#101215;--ink2:#3D434D;--ink3:#6B7280;--line:#E4E7EC;--blue:#0064A3;--paper:#F6F7F9;
+--round:"Manrope",ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--round)}
+header{padding:26px 30px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+h1{margin:0;font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:-.02em}
+.sub{margin:8px 0 0;color:var(--ink3);font-size:13px}
+main{padding:24px 30px 70px;max-width:1300px}
+h2{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin:26px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.g{display:grid;gap:12px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.card ul{margin:0;padding-left:16px;font-size:13px;color:var(--ink2)}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.kpi b{display:block;font-size:24px;font-weight:800;color:var(--blue)}
+.kpi span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;font-size:12px}
+.node{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:600}
+.node.act{border-color:var(--blue);color:var(--blue)}
+.arrow{color:var(--ink3)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+@media(max-width:900px){.g3,.g4,.kpi{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="eyebrow">SILANDE · путь клиента</div><h1>От входа до заявки</h1>
+<p class="sub">43 артикулов · 510 ответов · 49 паспортов · 6 режимов расчёта</p></header>
+<main>
+<h2>Сценарий монтажника · 20 секунд</h2>
+<div class="flow">
+<span class="node act">Ссылка с артикулом</span><span class="arrow">→</span><span class="node">Карточка</span><span class="arrow">→</span>
+<span class="node">Характеристики и паспорт</span><span class="arrow">→</span><span class="node act">Калькулятор</span><span class="arrow">→</span>
+<span class="node">Расчёт</span><span class="arrow">→</span><span class="node act">Заявка</span><span class="arrow">→</span><span class="node">Номер заявки</span></div>
+
+<h2>Ветки</h2>
+<div class="g g3">
+<div class="card"><h3>Поиск</h3><ul><li>ввод артикула или вопроса</li><li>подсказки до 8</li><li>промах → заявка технологу</li></ul></div>
+<div class="card"><h3>Подбор</h3><ul><li>отрасль → узел → тип → основа → компонентность</li><li>результат с поиском внутри</li><li>кнопка расчёта</li></ul></div>
+<div class="card"><h3>Каталог</h3><ul><li>группы основы</li><li>поиск внутри группы</li></ul></div>
+<div class="card"><h3>Калькулятор</h3><ul><li>6 режимов</li><li>коэффициент по узлу</li><li>фасовки, A/B, усадка</li></ul></div>
+<div class="card"><h3>Документы</h3><ul><li>паспорт по артикулу</li><li>если файла нет — запрос технологу</li></ul></div>
+<div class="card"><h3>Компания</h3><ul><li>о компании, направления</li><li>реквизиты и условия</li><li>политика ПД</li></ul></div>
+</div>
+
+<h2>Роли</h2>
+<table><thead><tr><th>Роль</th><th>Задача</th><th>Маршрут</th></tr></thead><tbody>
+<tr><td>Монтажник</td><td>какой артикул и сколько</td><td>ссылка → карточка → калькулятор → заявка</td></tr>
+<tr><td>Снабженец</td><td>цена, наличие, документы</td><td>поиск → карточка → паспорт → заявка</td></tr>
+<tr><td>Проектировщик</td><td>допуски и расчёт в проект</td><td>подбор → документы → технолог</td></tr>
+<tr><td>Дилер</td><td>ответ клиенту за 20 секунд</td><td>поиск → карточка → поделиться</td></tr>
+</tbody></table>
+
+<h2>Что видит клиент в конце</h2>
+<div class="card"><ul>
+<li>Номер заявки, подтверждение и срок ответа</li>
+<li>Поле «Расчёт» с режимом, объёмом, массой, коэффициентом, итогом и фасовкой</li>
+<li>В демо-режиме на GitHub Pages: «заявка не отправляется, звоните +7 (495) 741-12-12»</li>
+</ul></div>
+</main></body></html>

@@ -716,45 +716,82 @@ function docsShow(sku) {
 }
 
 function compareScreen() {
-  start('Сравнение', ['Меню', 'Сравнение']);
-  if (COMPARE.length === 0) {
-    addMsg(crumbs() + '<span class="label">Сравнение</span>Список пуст. Откройте карточку и нажмите «Сравнить».');
-    addKB([{ text: 'В каталог', action: categoryScreen, cls: 'back' }, { text: 'В меню', action: mainMenu, cls: 'back' }]);
-    return;
+  start('', ['Меню', 'Сравнение']);
+  var items = COMPARE.map(function (c) {
+    return DB.sku.filter(function (s) { return s.sku === c; })[0];
+  }).filter(function (s) { return s !== undefined; });
+
+  addMsg(crumbs() + '<span class="label">Сравнение</span><b>' + items.length + '</b>');
+
+  if (items.length > 0) {
+    var h = '<table class="compare-table"><tr><td class="row-key"></td>' +
+      items.map(function (s) { return '<td><b>' + esc(s.sku) + '</b></td>'; }).join('') + '</tr>';
+    [['Тип', 'product_type'], ['Химия', 'chemistry'], ['Компонентность', 'component'], ['Назначение', 'purpose']].forEach(function (f) {
+      h += '<tr><td class="row-key">' + esc(f[0]) + '</td>' + items.map(function (s) {
+        return '<td>' + esc(s[f[1]] || '—') + '</td>';
+      }).join('') + '</tr>';
+    });
+    h += '<tr><td class="row-key">Фасовка</td>' + items.map(function (s) {
+      var v = Array.isArray(s.packaging) ? s.packaging.join(', ') : (s.packaging || '—');
+      return '<td>' + esc(v) + '</td>';
+    }).join('') + '</tr>';
+    [['Плотность', 'плотност'], ['Температура', 'температур'], ['Прочность', 'прочност'], ['Адгезия', 'адгези']].forEach(function (f) {
+      h += '<tr><td class="row-key">' + esc(f[0]) + '</td>' + items.map(function (s) {
+        var e = Object.entries(s.specs || {}).filter(function (x) { return x[0].toLowerCase().indexOf(f[1]) >= 0; })[0];
+        return '<td>' + esc(e ? e[1] : '—') + '</td>';
+      }).join('') + '</tr>';
+    });
+    addMsg('<div class="compare-wrap">' + h + '</table></div>');
+  } else {
+    addMsg('Список пуст. Найдите артикул полем ниже.');
   }
-  const items = COMPARE.map(function (code) {
-    return DB.sku.filter(function (s) { return s.sku === code; })[0];
-  }).filter(Boolean);
 
-  let h = crumbs() + '<span class="label">Сравнение / ' + items.length + ' артикулов</span>';
-  h += '<table class="compare-table">';
-  h += '<tr><td class="row-key"></td>' + items.map(function (s) { return '<td><b>' + esc(s.sku) + '</b></td>'; }).join('') + '</tr>';
-  [['Химия', 'chemistry'], ['Компонент', 'component'], ['Тип', 'product_type'], ['Назначение', 'purpose']].forEach(function (f) {
-    h += '<tr><td class="row-key">' + esc(f[0]) + '</td>' + items.map(function (s) {
-      return '<td>' + esc(s[f[1]] || '—') + '</td>';
-    }).join('') + '</tr>';
-  });
-  h += '<tr><td class="row-key">Фасовка</td>' + items.map(function (s) {
-    const v = Array.isArray(s.packaging) ? s.packaging.join(', ') : (s.packaging || '—');
-    return '<td>' + esc(v) + '</td>';
-  }).join('') + '</tr>';
-  [['Плотность', 'плотност'], ['Температура', 'температур']].forEach(function (f) {
-    h += '<tr><td class="row-key">' + esc(f[0]) + '</td>' + items.map(function (s) {
-      const e = Object.entries(s.specs || {}).filter(function (x) { return x[0].toLowerCase().indexOf(f[1]) >= 0; })[0];
-      return '<td>' + esc(e ? e[1] : '—') + '</td>';
-    }).join('') + '</tr>';
-  });
-  h += '</table>';
-  addMsg(h);
+  var full = items.length >= 3;
+  addMsg('<span class="label">' + (full ? 'Заменить в сравнении' : 'Добавить в сравнение') + '</span>' +
+    (full ? 'Максимум три артикула: новый заменит ' + items[0].sku : 'Поиск по артикулу:'));
 
-  const first = items[0];
-  addKB([
-    { text: 'Заявка по ' + first.sku, action: function () { LEAD_TYPE = 'price'; leadForm({ sku: first.sku, question: 'Выбор из сравнения' }); }, cls: 'cta' },
-    { text: 'Открыть ' + first.sku, action: function () { showCard(first); } },
-    { text: 'Очистить', action: function () { COMPARE.length = 0; compareScreen(); }, cls: 'back' },
-    { text: 'В каталог', action: categoryScreen, cls: 'back' },
-    { text: 'В меню', action: mainMenu, cls: 'back' }
-  ]);
+  var input = document.createElement('input');
+  input.className = 'search-input';
+  input.placeholder = 'MF881';
+  chat.appendChild(input);
+
+  var list = document.createElement('div');
+  list.className = 'kb';
+  chat.appendChild(list);
+
+  input.addEventListener('input', function () {
+    var q = input.value.trim();
+    list.innerHTML = '';
+    if (q.length === 0) return;
+    DB.sku.filter(function (s) { return norm(s.sku).indexOf(norm(q)) >= 0; }).slice(0, 6).forEach(function (s) {
+      var b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = (COMPARE.indexOf(s.sku) >= 0 ? '− ' : '+ ') + s.sku;
+      b.addEventListener('click', function () {
+        var pos = COMPARE.indexOf(s.sku);
+        if (pos >= 0) {
+          COMPARE.splice(pos, 1);
+        } else {
+          if (COMPARE.length >= 3) COMPARE.shift();
+          COMPARE.push(s.sku);
+        }
+        try { localStorage.setItem('cmp', JSON.stringify(COMPARE)); } catch (e) {}
+        compareScreen();
+      });
+      list.appendChild(b);
+    });
+  });
+  setTimeout(function () { input.focus(); }, 100);
+
+  var btns = [];
+  if (items.length > 0) {
+    btns.push({ text: 'Заявка по ' + items[0].sku, action: function () { LEAD_TYPE = 'price'; leadForm({ sku: items[0].sku, question: 'Выбор из сравнения' }); }, cls: 'cta' });
+    btns.push({ text: 'Открыть ' + items[0].sku, action: function () { showCard(items[0]); } });
+  }
+  btns.push({ text: 'Очистить', action: function () { COMPARE.length = 0; try { localStorage.setItem('cmp', '[]'); } catch (e) {} compareScreen(); }, cls: 'back' });
+  btns.push({ text: 'В каталог', action: categoryScreen, cls: 'back' });
+  btns.push({ text: 'В меню', action: mainMenu, cls: 'back' });
+  addKB(btns);
 }
 
 
