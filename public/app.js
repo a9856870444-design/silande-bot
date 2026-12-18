@@ -706,7 +706,7 @@ function docsShow(sku) {
   else msg += 'Доступно файлов: ' + files.length + '.';
   addMsg(msg);
   const btns = files.map(function (v) {
-    return { text: 'Паспорт: ' + sku.sku + (files.length > 1 ? ' (вариант ' + (files.indexOf(v) + 1) + ')' : ''), action: function () { window.open('docs/' + encodeURIComponent(v.file), '_blank'); } };
+    return { text: 'Паспорт: ' + sku.sku + (files.length > 1 ? ' (вариант ' + (files.indexOf(v) + 1) + ')' : ''), action: function () { var u = 'docs/' + encodeURIComponent(v.file); var w = window.open(u, '_blank'); if (w === null) { window.location.href = u; } } };
   });
   btns.push({ text: 'Запросить документ', action: function () { LEAD_TYPE = 'tech'; leadForm({ sku: sku.sku, question: 'Запрос документов: паспорт и безопасность' }); }, cls: 'cta' });
   btns.push({ text: 'Запросить образец', action: function () { LEAD_TYPE = 'price'; leadForm({ sku: sku.sku, question: 'Запрос образца' }); } });
