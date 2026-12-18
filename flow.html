@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SILANDE · Блок-схема</title><style>
+:root{--ink:#101215;--ink2:#3D434D;--ink3:#6B7280;--line:#E4E7EC;--blue:#0064A3;--paper:#F6F7F9;
+--round:"Manrope",ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--round)}
+header{padding:26px 30px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+h1{margin:0;font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:-.02em}
+.sub{margin:8px 0 0;color:var(--ink3);font-size:13px}
+main{padding:24px 30px 70px;max-width:1300px}
+h2{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin:26px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.kpi b{display:block;font-size:24px;font-weight:800;color:var(--blue)}
+.kpi span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.node{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:12px;font-weight:600}
+.node.act{border-color:var(--blue);color:var(--blue)}
+.node i{display:block;font-style:normal;font-size:10px;color:var(--ink3);font-weight:500}
+.arrow{color:var(--ink3);font-size:12px}
+.cn{display:inline-block;background:var(--paper);border:1px dashed var(--line);border-radius:7px;padding:2px 8px;font-size:11px;color:var(--ink3)}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+td,th{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+@media(max-width:900px){.kpi{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="eyebrow">SILANDE · блок-схема</div><h1>Блоки, входы, выходы, связи</h1>
+<p class="sub">Собрано из базы: 43 артикулов · 510 вопросов · 49 паспортов · 6 режимов расчёта</p></header>
+<main>
+<div class="kpi">
+<div><b>43</b><span>артикулов</span></div>
+<div><b>510</b><span>вопросов</span></div>
+<div><b>49</b><span>паспортов</span></div>
+<div><b>11</b><span>узлов применения</span></div>
+</div>
+
+<h2>1. Вход</h2>
+<div class="flow">
+<div class="node act">Чат с ботом<i>вход: пользователь</i></div><span class="arrow">→</span>
+<div class="node">Команда «старт»<i>выход: меню и кнопка приложения</i></div><span class="arrow">→</span>
+<div class="node act">Ссылка с артикулом<i>выход: артикул</i></div><span class="arrow">→</span>
+<div class="node">Карточка<i>вход: артикул</i></div>
+</div>
+
+<h2>2. Поиск</h2>
+<div class="flow">
+<div class="node">Поле ввода<i>выход: запрос</i></div><span class="arrow">→</span>
+<div class="node">Подсказки<i>выход: до 8 совпадений</i></div><span class="arrow">→</span>
+<div class="node act">Умный поиск<i>5 уровней: артикул, вхождение, название, характеристика, вопрос</i></div><span class="arrow">→</span>
+<div class="node">Карточка<i>вход: артикул</i></div><span class="arrow">|</span>
+<div class="node">Ничего не найдено<i>выход: заявка технологу</i></div>
+</div>
+<div class="cn">кириллица, регистр и дефисы нормализуются</div>
+
+<h2>3. Подбор</h2>
+<div class="flow">
+<div class="node act">Отрасль</div><span class="arrow">→</span>
+<div class="node">Узел<i>11 узлов</i></div><span class="arrow">→</span>
+<div class="node">Тип продукта<i>Герметик 34, Покрытие 3, Клей 3, Праймер 2, Пена 1</i></div><span class="arrow">→</span>
+<div class="node">Основа<i>Силикон 35, MS-полимер 2, Бутил 2, Праймер 2, Полисульфид 1, Эпоксид 1</i></div><span class="arrow">→</span>
+<div class="node">Компонентность<i>1К 34, 2К 7, не применимо 2</i></div><span class="arrow">→</span>
+<div class="node act">Результат<i>поиск внутри, кнопка расчёта</i></div>
+</div>
+<div class="cn">шаги с единственным вариантом пропускаются автоматически</div>
+
+<h2>4. Карточка продукта</h2>
+<table><thead><tr><th>Блок</th><th>Вход</th><th>Выход</th></tr></thead><tbody>
+<tr><td>Карточка</td><td>артикул</td><td>тип, основа, компонентность, назначение, фасовка</td></tr>
+<tr><td>Характеристики</td><td>specs</td><td>6 групп: технологические, прочность, температура, химстойкость, упаковка, соответствие</td></tr>
+<tr><td>Документы</td><td>артикул</td><td>49 паспортов PDF; если файла нет — запрос технологу</td></tr>
+<tr><td>Действия</td><td>артикул</td><td>заявка, калькулятор, поделиться, сравнить, технолог, избранное, копировать</td></tr>
+</tbody></table>
+
+<h2>5. Калькулятор</h2>
+<table><thead><tr><th>Режим</th><th>Вход</th><th>Выход</th></tr></thead><tbody>
+<tr><td>Шов</td><td>тип, размеры, длина, температура</td><td>объём, масса, коэффициент, упаковки</td></tr>
+<tr><td>Кромка стеклопакета</td><td>периметр, ширина и толщина слоя</td><td>объём, масса, упаковки</td></tr>
+<tr><td>Структурная вклейка</td><td>периметр, ширина, глубина</td><td>объём, масса, упаковки</td></tr>
+<tr><td>Пена в полость</td><td>объём полости, выход баллона</td><td>объём, баллоны, усадка</td></tr>
+<tr><td>Праймер</td><td>площадь, норма г/м²</td><td>масса</td></tr>
+<tr><td>Лента</td><td>длина, ширина, метраж рулона</td><td>площадь, рулоны</td></tr>
+</tbody></table>
+<div class="cn">коэффициент узла: 1,00 / 1,05 / 1,10 / 1,15 — сохраняется между режимами; фасовка сбрасывается при смене артикула; для 2К считается компонент A и B</div>
+
+<h2>6. Заявка</h2>
+<div class="flow">
+<div class="node act">Форма<i>вход: артикул, вопрос, расчёт, тип</i></div><span class="arrow">→</span>
+<div class="node">Проверки<i>контакт, согласие 152-ФЗ, антиспам 5 минут</i></div><span class="arrow">→</span>
+<div class="node act">/api/lead<i>выход: номер заявки</i></div><span class="arrow">→</span>
+<div class="node">Журнал<i>data/leads.jsonl</i></div><span class="arrow">→</span>
+<div class="node">CRM<i>crm.lead.add</i></div><span class="arrow">→</span>
+<div class="node">Telegram<i>уведомление ответственному</i></div>
+</div>
+<div class="cn">поле «Расчёт»: режим, артикул, объём, масса, коэффициент, итог, фасовка</div>
+
+<h2>7. Сервер и данные</h2>
+<table><thead><tr><th>Маршрут</th><th>Назначение</th><th>Запись</th></tr></thead><tbody>
+<tr><td>/api/health, /api/config</td><td>состояние и домен</td><td>—</td></tr>
+<tr><td>/api/lead</td><td>заявка, CRM, уведомление</td><td>data/leads.jsonl</td></tr>
+<tr><td>/api/search</td><td>учёт поисковых запросов</td><td>data/search.jsonl</td></tr>
+<tr><td>/api/event, /api/events/stats</td><td>воронка: card, calc, lead</td><td>data/events.jsonl</td></tr>
+<tr><td>/docs/*</td><td>только PDF, старые ссылки через карту</td><td>data/docs_map.csv</td></tr>
+</tbody></table>
+
+<h2>8. Возвраты и сбросы</h2>
+<table><thead><tr><th>Откуда</th><th>Действие</th><th>Куда</th></tr></thead><tbody>
+<tr><td>Карточка</td><td>К списку</td><td>список по основе</td></tr>
+<tr><td>Результат расчёта</td><td>Другой режим</td><td>выбор режима</td></tr>
+<tr><td>Результат подбора</td><td>Сбросить подбор</td><td>первый шаг фильтра</td></tr>
+<tr><td>Форма заявки</td><td>Отмена</td><td>главное меню</td></tr>
+<tr><td>Любой экран</td><td>В меню</td><td>главное меню, путь сбрасывается</td></tr>
+</tbody></table>
+</main>
+</body></html>
